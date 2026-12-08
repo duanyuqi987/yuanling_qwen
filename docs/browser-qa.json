@@ -1,0 +1,18 @@
+{
+  "url": "http://192.168.35.166:8003",
+  "at": "2026-12-08T03:13:30.919Z",
+  "browser": "headless Chrome",
+  "checks": [
+    "invalid login",
+    "valid login",
+    "real overview",
+    "secret redaction",
+    "confirmation cancel",
+    "config preset",
+    "logs",
+    "chat readiness",
+    "responsive 1440/768/375",
+    "logout"
+  ],
+  "failures": []
+}
