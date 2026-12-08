@@ -33,6 +33,7 @@ await page.screenshot({
 });
 const overview = await page.request.get(values.MANAGER_URL + "/api/overview");
 const data = await overview.json();
+if (data.model?.ready && await page.getByText('启动资源检查未通过', { exact: true }).count()) failures.push('running model shows a prospective startup budget warning');
 await page.getByRole('button', { name: '复制 API 地址', exact: true }).click();
 await page.getByRole('status').filter({ hasText: 'API 地址' }).waitFor();
 if (JSON.stringify(data).includes(values.API_KEY))

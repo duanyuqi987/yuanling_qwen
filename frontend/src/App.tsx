@@ -792,7 +792,7 @@ export default function App() {
                       </button>
                     </div>
                   )}
-                  {!overview.budget?.allowed && overview.budget && (
+                  {!overview.budget?.allowed && overview.budget && !["running", "starting", "stopping"].includes(model?.state) && (
                     <div className="budget-note">
                       <ShieldCheck size={19} />
                       <div>
