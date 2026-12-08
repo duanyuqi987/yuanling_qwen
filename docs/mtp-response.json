@@ -1,0 +1,41 @@
+{
+  "http": 200,
+  "response": {
+    "choices": [
+      {
+        "finish_reason": "stop",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "## 本地模型服务的三大保障机制\n\n**1. 资源预检——确保\"能不能跑\"**\n在启动模型服务之前，资源预检会验证 GPU 显存、系统内存、磁盘空间等硬件条件是否满足模型的最低需求，从而避免因资源不足导致加载失败甚至系统崩溃，做到**提前拦截、快速反馈**。\n\n**2. 健康检查——确保\"跑得稳\"**\n服务运行期间，健康检查通过定期探测接口响应状态（如 `/health` 端点），实时监控模型推理是否正常、是否出现内存泄漏或僵尸状态，从而实现**故障早发现、问题可定位**。\n\n**3. 进程管理——确保\"挂了能活\"**\n当模型进程因异常退出、OOM（内存溢出）或未知错误崩溃时，进程管理器负责自动重启、优雅关闭和日志归档，保证服务具备**自愈能力**，最大限度减少人工干预和停机时间。\n\n---\n\n> **一句话总结：** 预检保启动、健康查运行、进程管生死——三者共同构成模型服务从\"上线\"到\"稳定运行\"的完整生命周期防线。"
+        }
+      }
+    ],
+    "created": 1796702532,
+    "model": "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M",
+    "system_fingerprint": "b0-1579b02545274244eb159d204218d8dfab37baf0",
+    "object": "chat.completion",
+    "usage": {
+      "completion_tokens": 232,
+      "prompt_tokens": 41,
+      "total_tokens": 273,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "id": "chatcmpl-r37nWI9SJXh87N8RQ5GMbdTtj1UQrD8L",
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 41,
+      "prompt_ms": 479.653,
+      "prompt_per_token_ms": 11.698853658536585,
+      "prompt_per_second": 85.4784604703817,
+      "predicted_n": 232,
+      "predicted_ms": 2027.637,
+      "predicted_per_token_ms": 8.77764935064935,
+      "predicted_per_second": 113.925717473098,
+      "draft_n": 216,
+      "draft_n_accepted": 124
+    }
+  }
+}

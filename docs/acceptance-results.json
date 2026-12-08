@@ -1,0 +1,629 @@
+{
+  "at": "2026-12-08T12:02:38.892911+08:00",
+  "base_url": "http://192.168.35.166:8003",
+  "results": [
+    {
+      "name": "gateway_health",
+      "state": "passed",
+      "detail": {
+        "status": "ok",
+        "service": "yuanling-qwen-manager",
+        "version": "0.1.0"
+      }
+    },
+    {
+      "name": "api_key_auth",
+      "state": "passed",
+      "detail": {
+        "without_key_status": 401
+      }
+    },
+    {
+      "name": "models_endpoint",
+      "state": "passed",
+      "detail": {
+        "object": "list",
+        "data": [
+          {
+            "id": "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M",
+            "object": "model",
+            "created": 0,
+            "owned_by": "local"
+          }
+        ]
+      }
+    },
+    {
+      "name": "management_data_truth",
+      "state": "passed",
+      "detail": {
+        "reported_total_bytes": 270029168640,
+        "actual_total_bytes": 270029168640
+      }
+    },
+    {
+      "name": "chinese",
+      "state": "passed",
+      "detail": {
+        "http": 200,
+        "elapsed_s": 0.3422789522446692,
+        "response": {
+          "choices": [
+            {
+              "finish_reason": "stop",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "北京"
+              }
+            }
+          ],
+          "created": 1796702550,
+          "model": "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M",
+          "system_fingerprint": "b0-1579b02545274244eb159d204218d8dfab37baf0",
+          "object": "chat.completion",
+          "usage": {
+            "completion_tokens": 2,
+            "prompt_tokens": 34,
+            "total_tokens": 36,
+            "prompt_tokens_details": {
+              "cached_tokens": 13
+            }
+          },
+          "id": "chatcmpl-V6JR8daelZ9KlAUUBLqwnoQKiyClHmBY",
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 21,
+            "prompt_ms": 168.817,
+            "prompt_per_token_ms": 8.038904761904762,
+            "prompt_per_second": 124.39505500038503,
+            "predicted_n": 2,
+            "predicted_ms": 42.513,
+            "predicted_per_token_ms": 42.513,
+            "predicted_per_second": 23.522216733704987,
+            "draft_n": 2,
+            "draft_n_accepted": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "english",
+      "state": "passed",
+      "detail": {
+        "http": 200,
+        "elapsed_s": 0.3282609172165394,
+        "response": {
+          "choices": [
+            {
+              "finish_reason": "stop",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "Two plus two equals four."
+              }
+            }
+          ],
+          "created": 1796702551,
+          "model": "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M",
+          "system_fingerprint": "b0-1579b02545274244eb159d204218d8dfab37baf0",
+          "object": "chat.completion",
+          "usage": {
+            "completion_tokens": 7,
+            "prompt_tokens": 39,
+            "total_tokens": 46,
+            "prompt_tokens_details": {
+              "cached_tokens": 13
+            }
+          },
+          "id": "chatcmpl-9k1op4XkOW7g98baawEA4SKV6pV44REZ",
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 26,
+            "prompt_ms": 143.889,
+            "prompt_per_token_ms": 5.534192307692308,
+            "prompt_per_second": 180.6948411622848,
+            "predicted_n": 7,
+            "predicted_ms": 58.014,
+            "predicted_per_token_ms": 9.669,
+            "predicted_per_second": 103.42331161443789,
+            "draft_n": 4,
+            "draft_n_accepted": 4
+          }
+        }
+      }
+    },
+    {
+      "name": "text_nonstream",
+      "state": "passed",
+      "detail": {
+        "http": 200,
+        "elapsed_s": 0.5602792678400874,
+        "response": {
+          "choices": [
+            {
+              "finish_reason": "stop",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "大语言模型是一种基于海量文本数据训练的深度神经网络，能够通过统计学习理解并生成自然语言，从而执行对话、翻译、写作、推理等各类语言任务。"
+              }
+            }
+          ],
+          "created": 1796702551,
+          "model": "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M",
+          "system_fingerprint": "b0-1579b02545274244eb159d204218d8dfab37baf0",
+          "object": "chat.completion",
+          "usage": {
+            "completion_tokens": 35,
+            "prompt_tokens": 31,
+            "total_tokens": 66,
+            "prompt_tokens_details": {
+              "cached_tokens": 13
+            }
+          },
+          "id": "chatcmpl-n1edwxdEJ4Or144fkwFWTo9wGOmFXey4",
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 18,
+            "prompt_ms": 145.654,
+            "prompt_per_token_ms": 8.091888888888889,
+            "prompt_per_second": 123.58054018427232,
+            "predicted_n": 35,
+            "predicted_ms": 297.99,
+            "predicted_per_token_ms": 8.764411764705883,
+            "predicted_per_second": 114.09778851639315,
+            "draft_n": 32,
+            "draft_n_accepted": 18
+          }
+        }
+      }
+    },
+    {
+      "name": "long_input",
+      "state": "passed",
+      "detail": {
+        "http": 200,
+        "elapsed_s": 1.963812718167901,
+        "response": {
+          "choices": [
+            {
+              "finish_reason": "stop",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "银杏桥"
+              }
+            }
+          ],
+          "created": 1796702553,
+          "model": "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M",
+          "system_fingerprint": "b0-1579b02545274244eb159d204218d8dfab37baf0",
+          "object": "chat.completion",
+          "usage": {
+            "completion_tokens": 3,
+            "prompt_tokens": 8431,
+            "total_tokens": 8434,
+            "prompt_tokens_details": {
+              "cached_tokens": 13
+            }
+          },
+          "id": "chatcmpl-aBI90ydm2KOS05044J7F7YQYQqd6rPYU",
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 8418,
+            "prompt_ms": 1802.614,
+            "prompt_per_token_ms": 0.21413803753860775,
+            "prompt_per_second": 4669.884955958402,
+            "predicted_n": 3,
+            "predicted_ms": 41.442,
+            "predicted_per_token_ms": 20.721,
+            "predicted_per_second": 48.26021910139472,
+            "draft_n": 2,
+            "draft_n_accepted": 2
+          }
+        }
+      }
+    },
+    {
+      "name": "structured_output",
+      "state": "passed",
+      "detail": {
+        "http": 200,
+        "elapsed_s": 0.4907778692431748,
+        "response": {
+          "choices": [
+            {
+              "finish_reason": "stop",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "{\"city\": \"北京\", \"country\": \"中国\"}"
+              }
+            }
+          ],
+          "created": 1796702554,
+          "model": "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M",
+          "system_fingerprint": "b0-1579b02545274244eb159d204218d8dfab37baf0",
+          "object": "chat.completion",
+          "usage": {
+            "completion_tokens": 13,
+            "prompt_tokens": 34,
+            "total_tokens": 47,
+            "prompt_tokens_details": {
+              "cached_tokens": 13
+            }
+          },
+          "id": "chatcmpl-DrUGuXOapmMLYqiXo3cHJbGFQ9oDFVtZ",
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 21,
+            "prompt_ms": 206.734,
+            "prompt_per_token_ms": 9.844476190476191,
+            "prompt_per_second": 101.57980786904912,
+            "predicted_n": 13,
+            "predicted_ms": 84.356,
+            "predicted_per_token_ms": 7.0296666666666665,
+            "predicted_per_second": 142.2542557731519,
+            "draft_n": 8,
+            "draft_n_accepted": 8
+          }
+        }
+      }
+    },
+    {
+      "name": "structured_json_parse",
+      "state": "passed",
+      "detail": {
+        "city": "北京",
+        "country": "中国"
+      }
+    },
+    {
+      "name": "tool_call",
+      "state": "passed",
+      "detail": {
+        "http": 200,
+        "elapsed_s": 0.5849770922213793,
+        "response": {
+          "choices": [
+            {
+              "finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "I'll check the weather in Beijing for you.",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "function": {
+                      "name": "get_weather",
+                      "arguments": "{\"city\":\"北京\"}"
+                    },
+                    "id": "9DWw1xXOhltp0uSRetbhy7EgGn0s36HN"
+                  }
+                ]
+              }
+            }
+          ],
+          "created": 1796702554,
+          "model": "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M",
+          "system_fingerprint": "b0-1579b02545274244eb159d204218d8dfab37baf0",
+          "object": "chat.completion",
+          "usage": {
+            "completion_tokens": 36,
+            "prompt_tokens": 174,
+            "total_tokens": 210,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "id": "chatcmpl-EymQy3EwousYBPGc8M6ZUkdKjAnO3CYx",
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 174,
+            "prompt_ms": 169.855,
+            "prompt_per_token_ms": 0.9761781609195401,
+            "prompt_per_second": 1024.4031674074947,
+            "predicted_n": 36,
+            "predicted_ms": 288.196,
+            "predicted_per_token_ms": 8.234171428571429,
+            "predicted_per_second": 121.44512762147981,
+            "draft_n": 24,
+            "draft_n_accepted": 23
+          }
+        }
+      }
+    },
+    {
+      "name": "reasoning_effort:none",
+      "state": "passed",
+      "detail": {
+        "http": 200,
+        "elapsed_s": 0.2839895011857152,
+        "response": {
+          "choices": [
+            {
+              "finish_reason": "stop",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "91"
+              }
+            }
+          ],
+          "created": 1796702555,
+          "model": "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M",
+          "system_fingerprint": "b0-1579b02545274244eb159d204218d8dfab37baf0",
+          "object": "chat.completion",
+          "usage": {
+            "completion_tokens": 3,
+            "prompt_tokens": 33,
+            "total_tokens": 36,
+            "prompt_tokens_details": {
+              "cached_tokens": 13
+            }
+          },
+          "id": "chatcmpl-ndvnmgGxr3HObWNstV54ubCB6QxTXS8S",
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 20,
+            "prompt_ms": 135.149,
+            "prompt_per_token_ms": 6.75745,
+            "prompt_per_second": 147.98481675780064,
+            "predicted_n": 3,
+            "predicted_ms": 26.379,
+            "predicted_per_token_ms": 13.1895,
+            "predicted_per_second": 75.8178854391751,
+            "draft_n": 2,
+            "draft_n_accepted": 2
+          }
+        }
+      }
+    },
+    {
+      "name": "reasoning_effort:low",
+      "state": "passed",
+      "detail": {
+        "http": 200,
+        "elapsed_s": 0.3524083108641207,
+        "response": {
+          "choices": [
+            {
+              "finish_reason": "stop",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "91",
+                "reasoning_content": "The user asks 13 × 7 = 91."
+              }
+            }
+          ],
+          "created": 1796702555,
+          "model": "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M",
+          "system_fingerprint": "b0-1579b02545274244eb159d204218d8dfab37baf0",
+          "object": "chat.completion",
+          "usage": {
+            "completion_tokens": 18,
+            "prompt_tokens": 32,
+            "total_tokens": 50,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "id": "chatcmpl-Fbgqtz8owt9mkpvnlQ5mEpORVjZP7Kru",
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 32,
+            "prompt_ms": 131.563,
+            "prompt_per_token_ms": 4.11134375,
+            "prompt_per_second": 243.22947941290488,
+            "predicted_n": 18,
+            "predicted_ms": 123.047,
+            "predicted_per_token_ms": 7.238058823529411,
+            "predicted_per_second": 138.15858980714688,
+            "draft_n": 14,
+            "draft_n_accepted": 10
+          }
+        }
+      }
+    },
+    {
+      "name": "reasoning_effort:high",
+      "state": "passed",
+      "detail": {
+        "http": 200,
+        "elapsed_s": 0.4162368141114712,
+        "response": {
+          "choices": [
+            {
+              "finish_reason": "stop",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "91",
+                "reasoning_content": "The user asks: 13 × 7 = ? Short answer.\n\n13 × 7 = 91."
+              }
+            }
+          ],
+          "created": 1796702555,
+          "model": "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M",
+          "system_fingerprint": "b0-1579b02545274244eb159d204218d8dfab37baf0",
+          "object": "chat.completion",
+          "usage": {
+            "completion_tokens": 30,
+            "prompt_tokens": 32,
+            "total_tokens": 62,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "id": "chatcmpl-Qo9AisHB3TVBpJqRfxwHEBKOE4zh0R6c",
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 32,
+            "prompt_ms": 136.027,
+            "prompt_per_token_ms": 4.25084375,
+            "prompt_per_second": 235.24741411631516,
+            "predicted_n": 30,
+            "predicted_ms": 150.155,
+            "predicted_per_token_ms": 5.177758620689655,
+            "predicted_per_second": 193.1337617794945,
+            "draft_n": 22,
+            "draft_n_accepted": 19
+          }
+        }
+      }
+    },
+    {
+      "name": "reasoning_effort:xhigh",
+      "state": "passed",
+      "detail": {
+        "http": 200,
+        "elapsed_s": 0.4144165818579495,
+        "response": {
+          "choices": [
+            {
+              "finish_reason": "stop",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "91",
+                "reasoning_content": "The user asks: 13 times 7 = ? Short answer.\n\n13 × 7 = 91.\n\nAnswer in Chinese, briefly."
+              }
+            }
+          ],
+          "created": 1796702556,
+          "model": "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M",
+          "system_fingerprint": "b0-1579b02545274244eb159d204218d8dfab37baf0",
+          "object": "chat.completion",
+          "usage": {
+            "completion_tokens": 37,
+            "prompt_tokens": 33,
+            "total_tokens": 70,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "id": "chatcmpl-TbXo1wHhtaX5ycO8qji1TBkf4GmpQbOr",
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 33,
+            "prompt_ms": 126.69,
+            "prompt_per_token_ms": 3.839090909090909,
+            "prompt_per_second": 260.4783329386692,
+            "predicted_n": 37,
+            "predicted_ms": 199.525,
+            "predicted_per_token_ms": 5.542361111111111,
+            "predicted_per_second": 180.42851772960782,
+            "draft_n": 30,
+            "draft_n_accepted": 21
+          }
+        }
+      }
+    },
+    {
+      "name": "text_stream_sse",
+      "state": "passed",
+      "detail": {
+        "done": true,
+        "content_chunks": 13,
+        "ttft_s": 0.2595810662023723,
+        "elapsed_s": 0.41224568895995617,
+        "text": "你好！很高兴见到你。有什么我可以帮助你的吗？ 😊"
+      }
+    },
+    {
+      "name": "image",
+      "state": "passed",
+      "detail": {
+        "http": 200,
+        "elapsed_s": 0.27679862501099706,
+        "response": {
+          "choices": [
+            {
+              "finish_reason": "stop",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "红色"
+              }
+            }
+          ],
+          "created": 1796702556,
+          "model": "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M",
+          "system_fingerprint": "b0-1579b02545274244eb159d204218d8dfab37baf0",
+          "object": "chat.completion",
+          "usage": {
+            "completion_tokens": 2,
+            "prompt_tokens": 51,
+            "total_tokens": 53,
+            "prompt_tokens_details": {
+              "cached_tokens": 13
+            }
+          },
+          "id": "chatcmpl-x3jpuRZ5uLZNmS3eAI5mk3wnxLkCxLFs",
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 38,
+            "prompt_ms": 166.399,
+            "prompt_per_token_ms": 4.378921052631579,
+            "prompt_per_second": 228.36675701176088,
+            "predicted_n": 2,
+            "predicted_ms": 20.718,
+            "predicted_per_token_ms": 20.718,
+            "predicted_per_second": 48.26720725938797,
+            "draft_n": 2,
+            "draft_n_accepted": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "video_frames",
+      "state": "passed",
+      "detail": {
+        "http": 200,
+        "elapsed_s": 1.7770795389078557,
+        "response": {
+          "choices": [
+            {
+              "finish_reason": "stop",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "红色"
+              }
+            }
+          ],
+          "created": 1796702558,
+          "model": "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M",
+          "system_fingerprint": "b0-1579b02545274244eb159d204218d8dfab37baf0",
+          "object": "chat.completion",
+          "usage": {
+            "completion_tokens": 2,
+            "prompt_tokens": 3342,
+            "total_tokens": 3344,
+            "prompt_tokens_details": {
+              "cached_tokens": 13
+            }
+          },
+          "id": "chatcmpl-1YQo6PbRIy06aA0isVZ9GVHPXEBpx66k",
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 3329,
+            "prompt_ms": 1257.102,
+            "prompt_per_token_ms": 0.3776215079603485,
+            "prompt_per_second": 2648.1542468312036,
+            "predicted_n": 2,
+            "predicted_ms": 21.295,
+            "predicted_per_token_ms": 21.295,
+            "predicted_per_second": 46.9593801361822,
+            "draft_n": 2,
+            "draft_n_accepted": 0
+          }
+        }
+      }
+    }
+  ]
+}

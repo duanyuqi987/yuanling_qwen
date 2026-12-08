@@ -30,8 +30,8 @@ class ModelConfig(BaseModel):
     enable_vision: bool = False
     enable_mtp: bool = False
     auto_start: bool = False
-    video_max_seconds: Literal[30] = 30
-    video_frames: Literal[8] = 8
+    video_max_seconds: int = Field(default=30, ge=1, le=30)
+    video_frames: int = Field(default=8, ge=1, le=8)
 
     @field_validator("model_path")
     @classmethod

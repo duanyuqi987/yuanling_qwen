@@ -1001,6 +1001,8 @@ function Config({
     ["top_p", "Top P", 0.01, 1],
     ["top_k", "Top K", 0, 200],
     ["presence_penalty", "Presence penalty", -2, 2],
+    ["video_max_seconds", "视频最长时长（秒）", 1, 30],
+    ["video_frames", "视频抽帧数量", 1, 8],
   ];
   return (
     <form onSubmit={save} className="config-form">
@@ -1296,7 +1298,7 @@ function Chat({ config, ready }: { config: any; ready: boolean }) {
       setBusy(false);
     }
   }
-  /** 限制图片类型和大小；只在浏览器本地读入，不上传任意文件路径。 */
+  /** 限制图片和MP4类型、大小；只在本地读入，不上传服务器文件路径。 */
   async function attach(file?: File) {
     if (!file) return;
     if (

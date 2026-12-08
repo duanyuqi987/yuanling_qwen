@@ -1,0 +1,91 @@
+{
+  "at": 1796702361.4989176,
+  "system": {
+    "hostname": "ps",
+    "os": "Linux-6.8.0-138-generic-x86_64-with-glibc2.35",
+    "cpu_count": 224,
+    "cpu_percent": 6.5,
+    "memory": {
+      "total": 270029168640,
+      "available": 36874178560,
+      "used": 233154990080,
+      "free": 5887463424,
+      "active": 127972843520,
+      "wired": null,
+      "swap_used": 2147332096,
+      "swap_total": 2147479552
+    },
+    "disk": {
+      "total": 4030803197952,
+      "free": 199984939008
+    },
+    "gpus": [
+      {
+        "index": 0,
+        "name": "NVIDIA GeForce RTX 4090",
+        "total": 51527024640,
+        "free": 18160287744,
+        "utilization": 63
+      },
+      {
+        "index": 1,
+        "name": "NVIDIA GeForce RTX 4090",
+        "total": 51527024640,
+        "free": 32269926400,
+        "utilization": 1
+      },
+      {
+        "index": 2,
+        "name": "NVIDIA GeForce RTX 4090",
+        "total": 51527024640,
+        "free": 33288093696,
+        "utilization": 0
+      },
+      {
+        "index": 3,
+        "name": "NVIDIA GeForce RTX 4090",
+        "total": 51527024640,
+        "free": 16183721984,
+        "utilization": 75
+      }
+    ]
+  },
+  "budget": {
+    "allowed": true,
+    "reasons": [],
+    "weights": 36083870240,
+    "kv_cache": 671088640,
+    "runtime": 2684354560,
+    "system_reserve": 8589934592.0,
+    "cpu_required": 24942031040.0,
+    "gpu_required": 31140280672.0,
+    "estimated": true,
+    "method": "PLE 完整映射 CPU；其余权重 GPU；额外 2 GiB 主机加载缓冲 + BF16 KV 上界；分配峰值仍需启动验证"
+  },
+  "config": {
+    "name": "Qwen4 · 35B A3B",
+    "model_id": "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M",
+    "model_path": "qwen4/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf",
+    "backend": "llama.cpp",
+    "quantization": "UD-Q4_K_M",
+    "port": 8004,
+    "context_length": 32768,
+    "max_output": 2048,
+    "batch_size": 512,
+    "parallel": 1,
+    "gpu_layers": 99,
+    "gpu_device": 2,
+    "threads": 8,
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "top_k": 20,
+    "presence_penalty": 0.0,
+    "reasoning_effort": "high",
+    "kv_cache": "f16",
+    "enable_vision": true,
+    "enable_mtp": false,
+    "auto_start": false,
+    "video_max_seconds": 30,
+    "video_frames": 8
+  }
+}

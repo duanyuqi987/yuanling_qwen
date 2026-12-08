@@ -1,31 +1,53 @@
-# 验收记录
+# 最终验收报告
 
-当前阶段：管理工程、Linux CUDA 后端与控制台已部署；大型权重仍在下载，真实模型推理尚未验收。更新时间：2026-12-08 11:37:00（Asia/Shanghai）。此记录会在权重完成后补充实际结果，不能据此宣称全部交付通过。
+更新：2026-12-08 12:17:56（Asia/Shanghai）。真实模型已部署在166的ps用户下，未使用模拟模型或更换为其他代际。源码在Windows工程，运行和数据在 `/home/ps/yuanling_qwen`。
 
-## 已实际执行
+## 运行配置
 
-| 检查 | 结果与证据 |
+控制台：http://192.168.35.166:8003；OpenAI API：http://192.168.35.166:8003/v1。实际模型ID：`unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M`，为官方Qwen4的社区量化，固定revision、文件大小及SHA256见 `model-manifest.json`。
+
+三个文件共36083870240字节，全部SHA256通过。llama.cpp固定提交 `1579b02545274244eb159d204218d8dfab37baf0`，CUDA/SM89，4895个源文件与归档一致，二进制哈希见 `runtime-provenance.json`。
+
+本实例使用GPU 2，32768上下文，单并发，最大输出2048。视觉和内置MTP已启用，草稿上限2；用户级开机启动保持关闭。底层推理仅监听127.0.0.1:8004。
+
+## 对照需求的实际结果
+
+| 检查 | 结果和实际证据 |
 | --- | --- |
-| Linux 安全/生命周期测试 | 26项通过，含认证、过期会话、CSRF、路径穿越、清单外模型拒绝、低资源拒绝、AnyIO SSE取消清理、真实子进程停止、父死回收、PID复用拒绝、受限MP4与双轨选择 |
-| 前端构建 | TypeScript + Vite成功；版本固定在package-lock.json |
-| 浏览器 | 真实部署地址，Headless Chrome，1440/768/375布局无横向溢出，页面脚本错误为0；登录失败/成功、导航、确认取消、日志、上下文预设、未就绪发送禁用、退出均通过；原始结果 browser-qa.json |
-| CUDA后端 | llama-server编译成功，SM89，版本输出显示固定提交1579b02545274244eb159d204218d8dfab37baf0；重复安装构建通过 |
-| 网关健康 | /health 返回200，服务标识正确 |
-| API鉴权 | 无密钥查询models返回401 |
-| models真实性 | 权重未加载时data为空，不列出假运行模型 |
-| 管理指标真实性 | 页面内存总量270029168640与psutil实际值相等，未知指标为null，未公开推理Key |
-| 用户级开机选项 | 真实enable/disable切换通过，恢复默认关闭；单元语法校验通过，未重启整机测试 |
-| 后端来源 | 4895个源码文件与固定归档全部一致，SM89/CUDA构建参数及二进制哈希见runtime-provenance.json |
-| 网关生命周期 | 真实停止、重启、异常退出恢复和端口冲突通过，见operations-check.json；TIME_WAIT回归用例通过 |
-| 幂等启动 | 第二次执行start-server返回already_started，没有新开重复实例 |
-| 下载断点 | 已实际中断、恢复分块传输，已完成分块保留；官方HF断点也保留 |
+| 健康与models | 通过；底层实际就绪后才列出真实ID，停止/崩溃时models为空 |
+| 非流式文本 | HTTP200，有真实模型输出 |
+| SSE | 多个增量及[DONE]通过；MTP样例TTFT约0.260秒 |
+| 中文 | 首都问题回答北京 |
+| 英文 | 回答Two plus two equals four. |
+| 长输入 | 8431个输入Token的重复材料，输出约定短语银杏桥；未做位置敏感检索或填满32768窗口测试 |
+| JSON与工具 | JSON解析得到city=北京、country=中国；工具调用返回get_weather和city=北京，未代执行函数 |
+| reasoning_effort | none/low/high/xhigh均成功并回答91；none无思考字段，其他有真实思考输出，未统计推理质量差异 |
+| 图片 | 真正上传128×128合成红色PNG，回答红色 |
+| 视频 | 真正编码的2秒合成MP4，经FFmpeg抽帧后回答红色；至多8帧，无音轨，不是原生连续视频 |
+| 停止与重启 | 实际子进程退出，重启后真实2+2回答4 |
+| 异常恢复 | 对确认身份的本项目llama子进程人为SIGKILL，正确报告失败，恢复后回答4；本次-9不是OOM证据 |
+| 指标真实性 | 页面内存总量270029168640与系统一致；usage/timings来自后端；未知数据不填假值 |
+| API Key | 无Key返回401，正确Key能查询和推理；前端不接收真实推理Key |
+| 端口冲突 | 网关和模型实际监听冲突均拒绝；TIME_WAIT重绑回归通过 |
+| 中断续传 | 中继实际中断后恢复已落盘分块，最后全部SHA256通过；普通HF路径未独立完成全部故障注入 |
+| 内存保护 | 在真实模型启动链路注入1字节资源输入，启动被拒绝且未创建推理进程；未耗尽真实RAM/显存 |
+| MTP | 真实创建草稿上下文，样例216草稿、124接受；MTP启用后完整多模态矩阵再次通过 |
+| 用户级开机 | Linger和用户总线可用，真实enable/disable切换后恢复关闭，单元语法检查通过；未重启共享主机 |
 
-Linux测试有一个来自Starlette/AnyIO的弃用警告，不影响已执行测试结果。Windows上Linux专属进程和FFmpeg项有跳过，不能把Windows结果替代Linux验证。
+接口/能力矩阵18项通过；真实模型生命周期与保护8项通过；Linux自动化安全及生命周期测试29项通过。Windows19项通过、10项因平台条件跳过，不替代Linux验证。
 
-## 等待真实权重后的项目
+## 浏览器与性能
 
-非流式、SSE、中英文、长输入、结构化JSON、工具调用、四种reasoning_effort、图片、视频抽帧、MTP、模型停止/重启和真实模型异常退出恢复，目前均未计为通过。大型上下文未填满测试，吞吐与显存峰值未给出本机承诺。
+真实部署的Headless Chrome检查通过，1440/768/375布局无横向溢出、脚本错误0。登录、日志、预设、确认取消、复制地址及退出通过。另在浏览器实际发送SSE文本、PNG与MP4，最终输出4、红色、红色，见 `browser-inference-qa.json` 和 `screenshots/`。
 
-图片将使用实际PNG输入；视频将使用真实编码的2秒合成MP4，明确为抽取至多8帧、不含音轨。合成测试图和视频不能证明复杂真实场景的视觉准确率。
+三次基准均为32个输入Token、最多128个输出Token、单请求、MTP开启，存在前缀缓存复用；后端Decode分别128.43、122.93、143.71 tok/s。输出受128 Token上限限制，只是这三次请求的测量，不是任意文本、满上下文、并发或独占硬件的速度承诺。
 
-基础冒烟结果存于服务器 `data/acceptance-results.json`，未就绪项标为blocked。最终报告将逐项区分通过、失败、未执行与不支持。
+一次测试后NVML观测，本项目llama进程显存25000MiB（约24.4GiB），不是峰值。RSS和全机空闲会变化，不把权重文件大小当驻留内存。原始数据见 `benchmark-results.json`、`mtp-response.json` 和 `final-runtime-snapshot.json`。
+
+## 证据与边界
+
+`acceptance-baseline.json`为MTP关闭时样例；`acceptance-results.json`为MTP和视觉开启后的18项；`model-operations.json`、`operations-check.json`保存实际生命周期；`model-manifest.json`、`model-verification.json`、`runtime-provenance.json`保存来源；`autostart-check.json`记录启动开关。`first-real-response.json`记录首次真实推理。
+
+未验证：整机重启、65536及更大上下文、满32768输入、复杂视觉/OCR/运动时序、音频、生产并发和长期稳定性。没有提供训练数据及微调目标，本轮未执行训练。媒体结论仅覆盖列出的真实合成样本。后端提示定位任务可能需至少1024图像Token，本轮不承诺定位精度。
+
+仍有一条Starlette/AnyIO弃用警告，未观察到相关功能失败。

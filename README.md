@@ -10,6 +10,8 @@ React + TypeScript + Vite 控制台由 FastAPI 在同一个端口提供；SQLite
 
 本机为 NVIDIA Linux，Apple MLX 不适用。当前 vLLM 官方高效配方面向较新的计算卡，SM89 需要额外算子验证，且此机已有其他计算任务。第一条部署路径采用 GGUF、显式 CPU PLE 与 GPU 主体权重，见 [后端评估](docs/backend-evaluation.md)。
 
+本次运行实例：GPU 2、32768上下文、单并发，视觉和MTP已启用；用户级开机启动保持关闭。真实文本、SSE、图片、视频抽帧和故障恢复已通过样例验收。
+
 ## 安装、下载与运行
 
 在 166 的工程目录运行，不需要 sudo：
@@ -153,6 +155,8 @@ systemctl --user is-enabled yuanling-qwen.service
 .venv/bin/python -m pytest backend/tests -q
 bash scripts/smoke-test.sh
 bash scripts/benchmark.sh
+# 以下会中断模型，仅在确认无真实对话请求时执行：
+bash scripts/verify-lifecycle.sh --confirm
 tail -n 100 logs/model.log
 tail -n 100 logs/manager.log
 tail -n 100 logs/download.log

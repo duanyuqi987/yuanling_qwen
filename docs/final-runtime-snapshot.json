@@ -1,0 +1,105 @@
+{
+  "at": 1796703383.582786,
+  "status": {
+    "state": "running",
+    "ready": true,
+    "error": null,
+    "process_memory": 2231320576,
+    "uptime": 151.80063438415527,
+    "cache_bytes": 0,
+    "verified": true,
+    "download": {
+      "state": "complete",
+      "code": 0,
+      "at": 1796702281.7076914
+    },
+    "config": {
+      "name": "Qwen4 · 35B A3B",
+      "model_id": "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M",
+      "model_path": "qwen4/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf",
+      "backend": "llama.cpp",
+      "quantization": "UD-Q4_K_M",
+      "port": 8004,
+      "context_length": 32768,
+      "max_output": 2048,
+      "batch_size": 512,
+      "parallel": 1,
+      "gpu_layers": 99,
+      "gpu_device": 2,
+      "threads": 8,
+      "temperature": 1.0,
+      "top_p": 0.95,
+      "top_k": 20,
+      "presence_penalty": 0.0,
+      "reasoning_effort": "high",
+      "kv_cache": "f16",
+      "enable_vision": true,
+      "enable_mtp": true,
+      "auto_start": false,
+      "video_max_seconds": 30,
+      "video_frames": 8
+    }
+  },
+  "system": {
+    "hostname": "ps",
+    "os": "Linux-6.8.0-138-generic-x86_64-with-glibc2.35",
+    "cpu_count": 224,
+    "cpu_percent": 10.3,
+    "memory": {
+      "total": 270029168640,
+      "available": 30661046272,
+      "used": 239368122368,
+      "free": 2070941696,
+      "active": 149737558016,
+      "wired": null,
+      "swap_used": 2147332096,
+      "swap_total": 2147479552
+    },
+    "disk": {
+      "total": 4030803197952,
+      "free": 199793500160
+    },
+    "gpus": [
+      {
+        "index": 0,
+        "name": "NVIDIA GeForce RTX 4090",
+        "total": 51527024640,
+        "free": 11644436480,
+        "utilization": 49
+      },
+      {
+        "index": 1,
+        "name": "NVIDIA GeForce RTX 4090",
+        "total": 51527024640,
+        "free": 32234274816,
+        "utilization": 0
+      },
+      {
+        "index": 2,
+        "name": "NVIDIA GeForce RTX 4090",
+        "total": 51527024640,
+        "free": 8498708480,
+        "utilization": 1
+      },
+      {
+        "index": 3,
+        "name": "NVIDIA GeForce RTX 4090",
+        "total": 51527024640,
+        "free": 9766436864,
+        "utilization": 47
+      }
+    ]
+  },
+  "owned_gpu_processes": [
+    {
+      "pid": 1891575,
+      "used_gpu_memory_mib": 25000
+    }
+  ],
+  "autostart": {
+    "supported": true,
+    "reason": "用户级systemd可用，Linger已启用；无需sudo，可配置开机启动",
+    "enabled": false
+  },
+  "note": "测试后单次观测，不是峰值或长期性能保证"
+}

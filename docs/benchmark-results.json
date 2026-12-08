@@ -1,0 +1,183 @@
+{
+  "at": "2026-12-08T12:06:49.381500+08:00",
+  "base_url": "http://192.168.35.166:8003",
+  "results": [
+    {
+      "name": "gateway_health",
+      "state": "passed",
+      "detail": {
+        "status": "ok",
+        "service": "yuanling-qwen-manager",
+        "version": "0.1.0"
+      }
+    },
+    {
+      "name": "api_key_auth",
+      "state": "passed",
+      "detail": {
+        "without_key_status": 401
+      }
+    },
+    {
+      "name": "models_endpoint",
+      "state": "passed",
+      "detail": {
+        "object": "list",
+        "data": [
+          {
+            "id": "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M",
+            "object": "model",
+            "created": 0,
+            "owned_by": "local"
+          }
+        ]
+      }
+    },
+    {
+      "name": "management_data_truth",
+      "state": "passed",
+      "detail": {
+        "reported_total_bytes": 270029168640,
+        "actual_total_bytes": 270029168640
+      }
+    },
+    {
+      "name": "benchmark:1",
+      "state": "passed",
+      "detail": {
+        "http": 200,
+        "elapsed_s": 1.2636629892513156,
+        "response": {
+          "choices": [
+            {
+              "finish_reason": "length",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "# 推理服务处理请求的流程\n\n## 1. 请求接收\n- 客户端通过 **API 接口**（如 REST/gRPC）发送请求，通常包含输入文本、图片或其他数据。\n- 服务层对请求进行**身份验证**和**参数校验**。\n\n## 2. 预处理（Preprocessing）\n- 对输入数据进行**清洗、分词、编码（Tokenization）**等处理。\n- 将原始数据转换为模型可接受的**张量（Tensor）格式**。\n- 可能涉及图片缩放、归一化等操作。\n\n## 3. "
+              }
+            }
+          ],
+          "created": 1796702807,
+          "model": "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M",
+          "system_fingerprint": "b0-1579b02545274244eb159d204218d8dfab37baf0",
+          "object": "chat.completion",
+          "usage": {
+            "completion_tokens": 128,
+            "prompt_tokens": 32,
+            "total_tokens": 160,
+            "prompt_tokens_details": {
+              "cached_tokens": 13
+            }
+          },
+          "id": "chatcmpl-lhMsqUtWTEwIS0XprzgJUrXr98ExoXrO",
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 19,
+            "prompt_ms": 159.674,
+            "prompt_per_token_ms": 8.403894736842105,
+            "prompt_per_second": 118.99244711098864,
+            "predicted_n": 128,
+            "predicted_ms": 988.904,
+            "predicted_per_token_ms": 7.786645669291339,
+            "predicted_per_second": 128.42500384263792,
+            "draft_n": 110,
+            "draft_n_accepted": 71
+          }
+        }
+      }
+    },
+    {
+      "name": "benchmark:2",
+      "state": "passed",
+      "detail": {
+        "http": 200,
+        "elapsed_s": 1.1949470662511885,
+        "response": {
+          "choices": [
+            {
+              "finish_reason": "length",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "# 推理服务处理请求的流程\n\n## 整体流程概览\n\n推理服务（Inference Service）通常用于部署训练好的机器学习/深度学习模型，接收输入数据并返回预测结果。其核心流程如下：\n\n---\n\n## 📥 1. 请求接收\n- **客户端**通过 API（如 REST、gRPC）发送请求\n- 请求通常包含需要推理的**输入数据**（如文本、图像等）\n- 服务网关进行**身份验证、限流、路由**等预处理\n\n## 🔧 2. 请求预处理\n- **数据解析与验证"
+              }
+            }
+          ],
+          "created": 1796702808,
+          "model": "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M",
+          "system_fingerprint": "b0-1579b02545274244eb159d204218d8dfab37baf0",
+          "object": "chat.completion",
+          "usage": {
+            "completion_tokens": 128,
+            "prompt_tokens": 32,
+            "total_tokens": 160,
+            "prompt_tokens_details": {
+              "cached_tokens": 28
+            }
+          },
+          "id": "chatcmpl-3Yfsq4s86vcYD8YyHKhmCsiZCVQaASd1",
+          "timings": {
+            "cache_n": 28,
+            "prompt_n": 4,
+            "prompt_ms": 68.061,
+            "prompt_per_token_ms": 17.01525,
+            "prompt_per_second": 58.77080853939847,
+            "predicted_n": 128,
+            "predicted_ms": 1033.075,
+            "predicted_per_token_ms": 8.134448818897638,
+            "predicted_per_second": 122.93395929627567,
+            "draft_n": 116,
+            "draft_n_accepted": 68
+          }
+        }
+      }
+    },
+    {
+      "name": "benchmark:3",
+      "state": "passed",
+      "detail": {
+        "http": 200,
+        "elapsed_s": 1.0332221072167158,
+        "response": {
+          "choices": [
+            {
+              "finish_reason": "length",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "# 推理服务处理请求的流程\n\n## 整体流程概览\n\n推理服务（Inference Service）通常是指将训练好的机器学习模型部署为在线服务，接收用户请求并返回预测结果。其处理流程如下：\n\n---\n\n## 1. 请求接收（Request Reception）\n- 通过 **API 接口**（如 REST、gRPC）接收客户端请求\n- 对请求进行 **身份验证** 和 **权限校验**\n\n## 2. 请求预处理（Preprocessing）\n- **数据验证**：检查输入格式、字段是否完整\n- **数据转换**"
+              }
+            }
+          ],
+          "created": 1796702809,
+          "model": "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M",
+          "system_fingerprint": "b0-1579b02545274244eb159d204218d8dfab37baf0",
+          "object": "chat.completion",
+          "usage": {
+            "completion_tokens": 128,
+            "prompt_tokens": 32,
+            "total_tokens": 160,
+            "prompt_tokens_details": {
+              "cached_tokens": 28
+            }
+          },
+          "id": "chatcmpl-84KD3tGGN4JtVrQ8y5H2tzO7rzMtMRo9",
+          "timings": {
+            "cache_n": 28,
+            "prompt_n": 4,
+            "prompt_ms": 62.201,
+            "prompt_per_token_ms": 15.55025,
+            "prompt_per_second": 64.30764778701307,
+            "predicted_n": 128,
+            "predicted_ms": 883.736,
+            "predicted_per_token_ms": 6.958551181102362,
+            "predicted_per_second": 143.7080757149194,
+            "draft_n": 99,
+            "draft_n_accepted": 77
+          }
+        }
+      }
+    }
+  ]
+}
