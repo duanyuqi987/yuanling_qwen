@@ -152,6 +152,8 @@ bash scripts/install-generation.sh
 
 下载命令保留断点，可原样重跑。已有项目内 `runtime/download-tools/usr/bin/aria2c` 时，可给下载命令加 `--mirror`，通过已核对摘要的 ModelScope 文件并行续传。镜像传输结束仍按固定清单进行完整校验；原始权重和校验记录位于 `models/generation/`。首次安装可选用 `GENERATION_CUDA_SOURCE` 指定同一用户已有的 PyTorch 2.8 CUDA 12.8 环境，脚本核验版本并把所需软件包复制到独立环境。可选的 `GENERATION_WHEELHOUSE` 指定已备齐依赖的离线轮子目录。
 
+工作时段可使用 `.venv/bin/python -m backend.generation_assets --mirror --limit-mib 3 image`，把图片权重传输限制在约 3 MiB/s。如果完整摘要不匹配，保留日志，将对应的坏文件移到项目内的备份位置后再续传，管理命令不会替你删除文件。
+
 每次只运行一个生成任务。任务由 SQLite 保存，等待资源时页面会提供原因。调度保留系统内存与显存余量，避开已配置的 Qwen4 显卡，错开两类模型的冷加载。生成进程有 45 分钟上限。用户级 systemd 单元整体停止时，其进程组随单元退出。生成作品和参考图保存在 `data/generation/<任务ID>/`，通过现有登录会话访问。下载、生成及安装日志可在“运行日志”页查看。
 
 验收命令会在正式队列中提交三份小样并使用显卡，结果保存在 `data/generation-acceptance.json`。建议从 512×512 或 1024×1024 图片、640×384 两秒视频开始使用。高清和更长视频的实际耗时取决于当时的资源。

@@ -150,7 +150,7 @@ def _download_file(kind, item):
             time.sleep(3 * (attempt + 1))
 
 
-def _download_mirror(kind):
+def _download_mirror(kind, limit_mib):
     """仅并行下载已确认相同的镜像文件，恢复 HF 前缀或 aria2 自身断点。"""
     root = model_root(kind)
     spec = manifests()[kind]
@@ -174,6 +174,7 @@ def _download_mirror(kind):
         entries.append((item, staging, url))
     if not entries:
         return
+    workers, connections = (2, 4) if limit_mib <= 4 else (4, 10)
     with tempfile.NamedTemporaryFile("w", dir=settings.run, encoding="utf-8") as listing:
         for item, staging, url in entries:
             listing.write(f"{url}\n  dir={staging.parent}\n  out={staging.name}\n  checksum=sha-256={item['sha256']}\n")
@@ -183,8 +184,9 @@ def _download_mirror(kind):
             str(aria), "--no-conf=true", "--continue=true", "--check-integrity=true",
             "--file-allocation=none", "--auto-file-renaming=false", "--max-tries=8", "--retry-wait=3",
             "--timeout=45", "--connect-timeout=12", "--summary-interval=30", "--download-result=hide",
-            "--max-concurrent-downloads=4", "--split=10", "--max-connection-per-server=10",
-            "--min-split-size=32M", "--auto-save-interval=5", "--max-overall-download-limit=35M",
+            f"--max-concurrent-downloads={workers}", f"--split={connections}",
+            f"--max-connection-per-server={connections}", "--min-split-size=32M",
+            "--auto-save-interval=5", f"--max-overall-download-limit={limit_mib}M",
             f"--input-file={listing.name}",
         ], env=env, check=True)
     for item, staging, _ in entries:
@@ -195,7 +197,7 @@ def _download_mirror(kind):
         staging.replace(target)
 
 
-def download(kinds, mirror=False):
+def download(kinds, mirror=False, limit_mib=35):
     """同一个模型仅允许一个下载命令，多个模型可以分别续传。"""
     import fcntl
 
@@ -211,7 +213,8 @@ def download(kinds, mirror=False):
             items = sorted(manifests()[kind]["files"], key=lambda item: -item["size"])
             print(f"{kind}: {manifests()[kind]['repo']} @ {manifests()[kind]['revision']}", flush=True)
             if mirror:
-                _download_mirror(kind)
+                print(f"{kind}: 镜像下载限速 {limit_mib} MiB/s", flush=True)
+                _download_mirror(kind, limit_mib)
             with ThreadPoolExecutor(max_workers=5) as pool:
                 for _ in pool.map(lambda item: _download_file(kind, item), items):
                     pass
@@ -224,13 +227,16 @@ def main():
     parser.add_argument("model", choices=("image", "video", "all"), default="all", nargs="?")
     parser.add_argument("--verify", action="store_true")
     parser.add_argument("--mirror", action="store_true", help="使用已核对上游 SHA256 的 ModelScope 镜像")
+    parser.add_argument("--limit-mib", type=int, default=35, help="镜像权重下载总限速 MiB/s（1–35）")
     args = parser.parse_args()
+    if not 1 <= args.limit_mib <= 35:
+        parser.error("--limit-mib 必须在 1 到 35 之间")
     kinds = ("image", "video") if args.model == "all" else (args.model,)
     if args.verify:
         for kind in kinds:
             verify(kind)
     else:
-        download(kinds, mirror=args.mirror)
+        download(kinds, mirror=args.mirror, limit_mib=args.limit_mib)
 
 
 if __name__ == "__main__":
