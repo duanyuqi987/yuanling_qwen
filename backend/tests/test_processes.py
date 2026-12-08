@@ -61,6 +61,20 @@ def test_parent_death_terminates_child(process_workspace):
     wait_until(lambda: not child.is_running() or child.status() == psutil.STATUS_ZOMBIE)
 
 
+def test_gateway_stop_preserves_separate_worker_group(process_workspace):
+    """退出网关进程组时，它启动的独立任务进程组仍然存活。"""
+    env = {"RUN_ROOT": str(settings.run), "LOG_ROOT": str(settings.logs)}
+    code = (
+        "from backend import manager; import sys,time; "
+        "manager.launch_worker('independent', [sys.executable, '-c', 'import time; time.sleep(60)']); "
+        "time.sleep(60)"
+    )
+    manager.launch_worker("test", [sys.executable, "-c", code], env)
+    child = wait_until(lambda: manager.identity(settings.run / "independent-job.child.json"))
+    assert manager.terminate_record(settings.run / "test.json")
+    assert child.is_running() and child.status() != psutil.STATUS_ZOMBIE
+
+
 def test_pid_reuse_record_rejected(process_workspace):
     """创建时间错误的 PID 记录不能控制当前真实进程。"""
     current = psutil.Process()

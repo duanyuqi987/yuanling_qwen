@@ -1,6 +1,7 @@
 """读取真实资源并给出保守预算；预算不是实测峰值或性能承诺。"""
 
 import platform
+import re
 import shutil
 import socket
 import subprocess
@@ -15,6 +16,16 @@ def gpu_metrics():
         return [{"index": int(v[0]), "name": v[1].strip(), "total": int(v[2]) * 2**20, "free": int(v[3]) * 2**20, "utilization": int(v[4])} for line in result.stdout.splitlines() if len(v := line.split(",")) == 5]
     except (OSError, ValueError, subprocess.SubprocessError):
         return []
+
+
+def gpu_uuid(index: int) -> str:
+    """将 nvidia-smi 的物理卡编号转换为 CUDA 可见设备 UUID。"""
+    result = subprocess.check_output([
+        "nvidia-smi", "-i", str(index), "--query-gpu=uuid", "--format=csv,noheader",
+    ], text=True, timeout=4).strip()
+    if not re.fullmatch(r"GPU-[\da-fA-F]{8}(?:-[\da-fA-F]{4}){3}-[\da-fA-F]{12}", result):
+        raise ValueError(f"无法确认 GPU {index} 的物理设备身份")
+    return result
 
 
 def snapshot():

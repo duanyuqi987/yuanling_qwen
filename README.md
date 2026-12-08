@@ -134,6 +134,28 @@ print(response.choices[0].message.content)
 {"model":"unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M","messages":[{"role":"user","content":[{"type":"input_video","input_video":{"data":"BASE64_VIDEO"}},{"type":"text","text":"描述视频"}]}]}
 ```
 
+## 本地图片和视频生成
+
+登录 [生成工作台](http://192.168.35.166:8088/#generation) 后可选择文生图、文生视频或图生视频。图生视频支持 PNG、JPEG、WebP 参考图，也可以直接使用站内生成的图片。图片输出 PNG，视频输出 24 帧/秒的 H.264 MP4，无音轨。作品可以预览和下载。
+
+生成由两套独立权重完成。Z-Image-Turbo 负责文生图，Wan2.2 TI2V 5B 负责文生视频和图生视频。[生成权重清单](docs/generation-manifest.json) 固定仓库版本及所有必需文件的完整摘要。管理台在权重校验与对应环境就绪后开放提交。Windows 不需要保存生成权重。
+
+在 166 上用 `ps` 执行：
+
+```bash
+cd /home/ps/yuanling_qwen
+bash scripts/install-generation.sh
+.venv/bin/python -m backend.generation_assets image
+.venv/bin/python -m backend.generation_assets video
+.venv/bin/python -m backend.generation_check
+```
+
+下载命令保留断点，可原样重跑。已有项目内 `runtime/download-tools/usr/bin/aria2c` 时，可给下载命令加 `--mirror`，通过已核对摘要的 ModelScope 文件并行续传。镜像传输结束仍按固定清单进行完整校验；原始权重和校验记录位于 `models/generation/`。首次安装可选用 `GENERATION_CUDA_SOURCE` 指定同一用户已有的 PyTorch 2.8 CUDA 12.8 环境，脚本核验版本并把所需软件包复制到独立环境。可选的 `GENERATION_WHEELHOUSE` 指定已备齐依赖的离线轮子目录。
+
+每次只运行一个生成任务。任务由 SQLite 保存，等待资源时页面会提供原因。调度保留系统内存与显存余量，避开已配置的 Qwen4 显卡，错开两类模型的冷加载。生成进程有 45 分钟上限。用户级 systemd 单元整体停止时，其进程组随单元退出。生成作品和参考图保存在 `data/generation/<任务ID>/`，通过现有登录会话访问。下载、生成及安装日志可在“运行日志”页查看。
+
+验收命令会在正式队列中提交三份小样并使用显卡，结果保存在 `data/generation-acceptance.json`。建议从 512×512 或 1024×1024 图片、640×384 两秒视频开始使用。高清和更长视频的实际耗时取决于当时的资源。
+
 ## 资源、上下文与指标
 
 锁定文件约 36.1 GB（33.6 GiB），建议为模型、构建、断点及日志准备至少 50 GiB 空闲磁盘。不要从“激活 3B”推断只有 3B 权重；模型另有 PLE 和 MTP 参数。

@@ -31,6 +31,11 @@ def initialize():
         CREATE TABLE IF NOT EXISTS requests (id INTEGER PRIMARY KEY, at REAL NOT NULL, elapsed REAL, ttft REAL, input_tokens INTEGER, output_tokens INTEGER, success INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS validations (name TEXT PRIMARY KEY, evidence TEXT NOT NULL, at REAL NOT NULL);
         CREATE TABLE IF NOT EXISTS metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS generation_jobs (
+            id TEXT PRIMARY KEY, params TEXT NOT NULL, status TEXT NOT NULL,
+            created REAL NOT NULL, started REAL, finished REAL, gpu INTEGER, message TEXT
+        );
+        CREATE INDEX IF NOT EXISTS generation_jobs_queue ON generation_jobs(status, created);
         """)
         if not c.execute("SELECT 1 FROM metadata WHERE key='seeded'").fetchone():
             c.execute("INSERT OR IGNORE INTO models(id,config) VALUES(?,?)", ("qwen4", ModelConfig().model_dump_json()))

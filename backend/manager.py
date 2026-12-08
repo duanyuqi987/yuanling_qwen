@@ -13,7 +13,7 @@ from pathlib import Path
 import httpx
 import psutil
 from . import download, store
-from .resources import memory_budget, port_available, cache_bytes
+from .resources import cache_bytes, gpu_uuid, memory_budget, port_available
 from .settings import PROJECT, settings
 
 
@@ -152,6 +152,18 @@ def start(context_trial=False):
         config = store.get_config()
         if not config:
             raise ValueError("尚未登记模型")
+        if config.gpu_layers and active("generation"):
+            try:
+                record = settings.run / "generation.json"
+                if not identity(record):
+                    raise ValueError("只剩生成子进程")
+                leased_gpu = json.loads(record.read_text())["gpu"]
+            except (OSError, ValueError, KeyError) as error:
+                raise ValueError("生成任务显卡身份未确认，请等待任务退出后重试") from error
+            if config.gpu_device == leased_gpu:
+                raise ValueError(f"GPU {leased_gpu} 正在执行生成任务，请等待或选择其他显卡")
+        if active("generation"):
+            raise ValueError("生成进程正在使用主机内存，请等待任务结束后再冷启动 Qwen4")
         if identity(settings.run / "download.json"):
             raise ValueError("下载/校验正在进行")
         if not download.verified():
@@ -172,6 +184,10 @@ def start(context_trial=False):
         budget = memory_budget(config, weights)
         if not budget["allowed"]:
             raise ValueError("；".join(budget["reasons"]))
+        try:
+            visible = gpu_uuid(config.gpu_device) if config.gpu_layers else ""
+        except (OSError, subprocess.SubprocessError) as error:
+            raise ValueError(f"无法查询 GPU {config.gpu_device} 的物理设备身份") from error
         command = [str(settings.llama), "--model", str(model), "--alias", config.model_id, "--host", "127.0.0.1",
                    "--port", str(config.port), "--ctx-size", str(config.context_length), "--n-predict", str(config.max_output),
                    "--batch-size", str(config.batch_size), "--ubatch-size", str(min(256, config.batch_size)),
@@ -189,10 +205,23 @@ def start(context_trial=False):
             raise ValueError("推理缓存目录超出本项目数据目录")
         cache.mkdir(exist_ok=True)
         (settings.run / "model-job.result.json").unlink(missing_ok=True)
-        pid = launch_worker("model", command, {"CUDA_VISIBLE_DEVICES": str(config.gpu_device), "LLAMA_API_KEY": settings.api_key, "CUDA_CACHE_PATH": str(cache), "CUDA_CACHE_MAXSIZE": "268435456"},
+        pid = launch_worker("model", command, {"CUDA_VISIBLE_DEVICES": visible, "LLAMA_API_KEY": settings.api_key, "CUDA_CACHE_PATH": str(cache), "CUDA_CACHE_MAXSIZE": "268435456"},
                             {"port": config.port, "context": config.context_length, "trial": context_trial})
         store.event("start", f"推理启动中，PID {pid}，上下文 {config.context_length}")
         return {"state": "starting", "pid": pid, "budget": budget}
+
+
+def _group_children(process):
+    """筛选和已确认进程同组的后代，保留独立会话中的其他受管服务。"""
+    group = os.getpgid(process.pid)
+    members = []
+    for child in process.children(recursive=True):
+        try:
+            if os.getpgid(child.pid) == group:
+                members.append(child)
+        except ProcessLookupError:
+            pass
+    return members
 
 
 def terminate_record(path: Path):
@@ -202,7 +231,7 @@ def terminate_record(path: Path):
         # worker 异常死亡时，仍只能按保存的真实子进程身份恢复停止。
         child = identity(path.with_name(path.stem + "-job.child.json"))
         if child:
-            children = child.children(recursive=True)
+            children = _group_children(child)
             child.terminate()
             for p in children:
                 p.terminate()
@@ -218,7 +247,7 @@ def terminate_record(path: Path):
     pid = process.pid
     if os.getpgid(pid) != pid:
         raise ValueError("进程组身份不符，拒绝发送信号")
-    members = [process, *process.children(recursive=True)]
+    members = [process, *_group_children(process)]
     os.killpg(pid, signal.SIGTERM)
     _, alive = psutil.wait_procs(members, timeout=20)
     for member in alive:

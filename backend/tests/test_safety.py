@@ -4,9 +4,10 @@ import hashlib
 import json
 import time
 from contextlib import nullcontext
+from types import SimpleNamespace
 import pytest
 from fastapi.testclient import TestClient
-from backend import download, gateway, main, manager, store
+from backend import download, gateway, generation, main, manager, store
 from backend.resources import memory_budget
 from backend.schemas import ModelConfig
 from backend.settings import settings
@@ -43,6 +44,58 @@ def test_authentication_and_logout(isolated):
     assert isolated.get("/api/session").status_code == 200
     isolated.post("/api/logout")
     assert isolated.get("/api/session").status_code == 401
+
+
+def test_generation_queue_and_private_results(isolated, monkeypatch):
+    """真实 SQLite 队列拒绝越权、未知文件来源和满队列，完成作品支持范围读取。"""
+    path = "/api/generation"
+    request = {"mode": "text_to_image", "prompt": "测试队列", "seed": 0}
+    assert isolated.get(path).status_code == 401
+    assert isolated.post(path, json=request).status_code == 401
+    authenticate(isolated)
+    assert isolated.post(path, json=request).status_code == 503
+    monkeypatch.setattr(generation, "_runtime_ready", lambda _: True)
+    monkeypatch.setattr(generation.generation_assets, "verified", lambda _: True)
+    monkeypatch.setattr(generation, "_select_gpu", lambda _: (None, "等候测试资源"))
+    monkeypatch.setattr(generation.shutil, "disk_usage", lambda _: SimpleNamespace(free=30 * 2**30))
+    response = isolated.post(path, json={**request, "image": "data:image/png;base64,not-a-real-file"})
+    assert response.status_code == 422
+    assert "not-a-real-file" not in response.text
+    monkeypatch.setattr(generation, "MAX_QUEUED", 1)
+    pending = isolated.post(path, json=request)
+    assert pending.status_code == 202
+    job = pending.json()
+    assert job["status"] == "queued" and job["seed"] == 0
+    assert isolated.post(path, json=request).status_code == 429
+    artifact = f"{path}/{job['id']}/media"
+    assert isolated.get(artifact).status_code == 404
+    assert isolated.post(f"{path}/{job['id']}/cancel").json()["status"] == "cancelled"
+    next_job = isolated.post(path, json=request).json()
+    key = next_job["id"]
+    # 写入最小文件测试私有 HTTP 服务；不作为生成模型验收证据。
+    (generation._directory(key) / "result.png").write_bytes(b"fixture")
+    generation._finish(key, "succeeded")
+    artifact = f"{path}/{key}/media"
+    ranged = isolated.get(artifact, headers={"Range": "bytes=0-2"})
+    assert ranged.status_code == 206 and ranged.content == b"fix"
+    isolated.post("/api/logout")
+    assert isolated.get(artifact).status_code == 401
+
+
+def test_restart_requeues_job_without_launch_receipt(isolated, monkeypatch):
+    """网关在领取任务后、启动进程前退出时，已接收的请求可以恢复排队。"""
+    authenticate(isolated)
+    monkeypatch.setattr(generation, "_runtime_ready", lambda _: True)
+    monkeypatch.setattr(generation.generation_assets, "verified", lambda _: True)
+    monkeypatch.setattr(generation.manager, "active", lambda _: None)
+    monkeypatch.setattr(generation, "_select_gpu", lambda _: (None, "等候测试资源"))
+    monkeypatch.setattr(generation.shutil, "disk_usage", lambda _: SimpleNamespace(free=30 * 2**30))
+    job = isolated.post("/api/generation", json={"mode": "text_to_video", "prompt": "恢复队列"}).json()
+    with store.db() as connection:
+        connection.execute("UPDATE generation_jobs SET status='running', started=? WHERE id=?",
+                           (time.time() - 10, job["id"]))
+    generation._reconcile(generation._job_row(job["id"]))
+    assert isolated.get(f"/api/generation/{job['id']}").json()["status"] == "queued"
 
 
 def test_api_key_and_no_fake_models(isolated):
@@ -158,7 +211,6 @@ def test_relay_refuses_existing_model_or_download(isolated, monkeypatch):
 
 def test_relay_disk_guard(isolated, monkeypatch):
     """中继在稀疏文件创建之前检查完整目标体积和保留空间。"""
-    from types import SimpleNamespace
     monkeypatch.setattr(manager.shutil, "disk_usage", lambda _: SimpleNamespace(free=1024))
     with pytest.raises(ValueError, match="磁盘不足"):
         manager.begin_relay()

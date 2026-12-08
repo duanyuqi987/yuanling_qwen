@@ -1,0 +1,302 @@
+{
+  "repo": "https://github.com/Wan-Video/Wan2.2",
+  "revision": "1ea34ff48f87168174e12956e200b1d908b1c5ff",
+  "files": [
+    {
+      "path": "wan/__init__.py",
+      "git_blob": "c49c77e5129e3c6c2e1599c4c4f19283ad8a0c58",
+      "size": 281
+    },
+    {
+      "path": "wan/animate.py",
+      "git_blob": "6fa4af4660469115fba7b0e8af090acb82108ff6",
+      "size": 27456
+    },
+    {
+      "path": "wan/configs/__init__.py",
+      "git_blob": "5a0ec3e7e03a940a623a7980c4df5ad29d59999e",
+      "size": 1327
+    },
+    {
+      "path": "wan/configs/shared_config.py",
+      "git_blob": "c58ab04ff965b00f9f0aa5f68ef078325b47309d",
+      "size": 945
+    },
+    {
+      "path": "wan/configs/wan_animate_14B.py",
+      "git_blob": "50c0568b95210f53ec9f8844bce24d81fcd5762e",
+      "size": 1288
+    },
+    {
+      "path": "wan/configs/wan_i2v_A14B.py",
+      "git_blob": "f654cc6b24e4cc1e3be6f99ea3a88f56558d5064",
+      "size": 1030
+    },
+    {
+      "path": "wan/configs/wan_s2v_14B.py",
+      "git_blob": "825eff0d90c21650aed86a995b55a7f62304ea40",
+      "size": 2179
+    },
+    {
+      "path": "wan/configs/wan_t2v_A14B.py",
+      "git_blob": "a5220a52433dd9da0ad2c0af1bb3634ffd263717",
+      "size": 1023
+    },
+    {
+      "path": "wan/configs/wan_ti2v_5B.py",
+      "git_blob": "d5d5aed0d5a6c88b58b5661538d575036b22caa2",
+      "size": 891
+    },
+    {
+      "path": "wan/distributed/__init__.py",
+      "git_blob": "566f71edb8c4167b8533c395bfac87b684b51b3c",
+      "size": 73
+    },
+    {
+      "path": "wan/distributed/fsdp.py",
+      "git_blob": "247b5eb3351188af20c31b62ceb7c58bb848e008",
+      "size": 1379
+    },
+    {
+      "path": "wan/distributed/sequence_parallel.py",
+      "git_blob": "9c1ad786a5e9efb73f1de6f8d785841818aed454",
+      "size": 5189
+    },
+    {
+      "path": "wan/distributed/ulysses.py",
+      "git_blob": "12d7d30a84486b3f15828aa5b95ac934aafd70a0",
+      "size": 1322
+    },
+    {
+      "path": "wan/distributed/util.py",
+      "git_blob": "241efa1959eb8dbb678ece0476c3b615b6edb744",
+      "size": 1379
+    },
+    {
+      "path": "wan/image2video.py",
+      "git_blob": "659564c2e51c0f474ed0465e8e8ae5144e18e76c",
+      "size": 16479
+    },
+    {
+      "path": "wan/modules/__init__.py",
+      "git_blob": "9d9eeb8ebcb03e3ba2b25480f33bea40c4e4fd6b",
+      "size": 498
+    },
+    {
+      "path": "wan/modules/animate/__init__.py",
+      "git_blob": "90d686dbeb233902990b3dcf9fe3f484ad12ec8c",
+      "size": 186
+    },
+    {
+      "path": "wan/modules/animate/animate_utils.py",
+      "git_blob": "9474dce3eb1c16275453129aaa71ffb59a787e10",
+      "size": 4534
+    },
+    {
+      "path": "wan/modules/animate/clip.py",
+      "git_blob": "5da9a5eda668d94088b4cb92189af0c8bc32d660",
+      "size": 16849
+    },
+    {
+      "path": "wan/modules/animate/face_blocks.py",
+      "git_blob": "69c04150ab0e295888dd3d69954e1788ad6ab0c7",
+      "size": 12202
+    },
+    {
+      "path": "wan/modules/animate/model_animate.py",
+      "git_blob": "074542a549a87360ab937616ddc150a6aa78a2f7",
+      "size": 15898
+    },
+    {
+      "path": "wan/modules/animate/motion_encoder.py",
+      "git_blob": "d0e9439702e9a8c491fdba07a0b3a58d1485595d",
+      "size": 8096
+    },
+    {
+      "path": "wan/modules/animate/preprocess/UserGuider.md",
+      "git_blob": "b40f7f3dbdc7220640f042880dc2b413303c7b0a",
+      "size": 4854
+    },
+    {
+      "path": "wan/modules/animate/preprocess/__init__.py",
+      "git_blob": "19e3828192c2a58281f83c1c35e4e70d7d3c71bd",
+      "size": 167
+    },
+    {
+      "path": "wan/modules/animate/preprocess/human_visualization.py",
+      "git_blob": "fc8e4bd6f3e5b90fa59fa515690253ea82f7b3c8",
+      "size": 44228
+    },
+    {
+      "path": "wan/modules/animate/preprocess/pose2d.py",
+      "git_blob": "24c90e0d1165853223f247ca1b2b0d3ade5abb1d",
+      "size": 17641
+    },
+    {
+      "path": "wan/modules/animate/preprocess/pose2d_utils.py",
+      "git_blob": "b00e5bcf1d75ebd66d6205c888e278ea2b2fd05b",
+      "size": 41804
+    },
+    {
+      "path": "wan/modules/animate/preprocess/preprocess_data.py",
+      "git_blob": "a99b0fe5fb930851fe508edf29ad5c270778e2a3",
+      "size": 4623
+    },
+    {
+      "path": "wan/modules/animate/preprocess/process_pipepline.py",
+      "git_blob": "279822a11676f324983219394364515be0d63202",
+      "size": 17839
+    },
+    {
+      "path": "wan/modules/animate/preprocess/retarget_pose.py",
+      "git_blob": "a011f69fc6215d72f66a800f9413756bc1b6db24",
+      "size": 36891
+    },
+    {
+      "path": "wan/modules/animate/preprocess/sam_utils.py",
+      "git_blob": "b4d12cb51b769bf4f466d254b06ffd3ffd19b8e3",
+      "size": 5916
+    },
+    {
+      "path": "wan/modules/animate/preprocess/utils.py",
+      "git_blob": "0513d21d6596130a47a9b7d7e1dc518c2a963b05",
+      "size": 7263
+    },
+    {
+      "path": "wan/modules/animate/preprocess/video_predictor.py",
+      "git_blob": "01b9ff476092b7d25bf8b3924df72cc9bb2bdc3f",
+      "size": 8314
+    },
+    {
+      "path": "wan/modules/animate/xlm_roberta.py",
+      "git_blob": "755baf394431bee95e1eac835b5dafe6ed37c5b9",
+      "size": 4864
+    },
+    {
+      "path": "wan/modules/attention.py",
+      "git_blob": "4dbbe03fc79e1eb1509dfd98720b60196144878d",
+      "size": 5435
+    },
+    {
+      "path": "wan/modules/model.py",
+      "git_blob": "6982fa15db1156dfcfc50d480ae9a42d8525f83d",
+      "size": 18097
+    },
+    {
+      "path": "wan/modules/s2v/__init__.py",
+      "git_blob": "d2ce56d40ff93ffaab2be944a619b7f142c91cf5",
+      "size": 193
+    },
+    {
+      "path": "wan/modules/s2v/audio_encoder.py",
+      "git_blob": "05fea4e2d8b221c0e804f2a150d0d7c16fe43c61",
+      "size": 7299
+    },
+    {
+      "path": "wan/modules/s2v/audio_utils.py",
+      "git_blob": "1f794f1413d21ba59f42bd2393a4f3ea2d3a9f19",
+      "size": 3544
+    },
+    {
+      "path": "wan/modules/s2v/auxi_blocks.py",
+      "git_blob": "1782a959b735bd47c9badd3ba5bf8d0ead14afa1",
+      "size": 7923
+    },
+    {
+      "path": "wan/modules/s2v/model_s2v.py",
+      "git_blob": "82263bdea736d75f0803ddcb50f240bb2c7f98f9",
+      "size": 34511
+    },
+    {
+      "path": "wan/modules/s2v/motioner.py",
+      "git_blob": "699c570e5e7a0ca2f2d291751a68677b4b21f987",
+      "size": 28462
+    },
+    {
+      "path": "wan/modules/s2v/s2v_utils.py",
+      "git_blob": "68644a256116b6224148f99f43895d2301493405",
+      "size": 3139
+    },
+    {
+      "path": "wan/modules/t5.py",
+      "git_blob": "c841b044a239a6b3d0f872016c52072bc49885e7",
+      "size": 16910
+    },
+    {
+      "path": "wan/modules/tokenizers.py",
+      "git_blob": "121e591c48f82f82daa51a6ce38ae9a27beea8d2",
+      "size": 2431
+    },
+    {
+      "path": "wan/modules/vae2_1.py",
+      "git_blob": "98c259078754e523577f20b91b1ffbbd98a484cf",
+      "size": 23171
+    },
+    {
+      "path": "wan/modules/vae2_2.py",
+      "git_blob": "c0b3f29bf48fa7d798cde2c230b2863548278b51",
+      "size": 31846
+    },
+    {
+      "path": "wan/speech2video.py",
+      "git_blob": "be9f5f14764281df19d6eb8dbf9ff7cc46baa377",
+      "size": 29066
+    },
+    {
+      "path": "wan/text2video.py",
+      "git_blob": "7c79c66760b891f18ce7fd3e023a4947e06f691e",
+      "size": 14679
+    },
+    {
+      "path": "wan/textimage2video.py",
+      "git_blob": "67e9fd29acc2300eac0f0d070de135f6a9383879",
+      "size": 24031
+    },
+    {
+      "path": "wan/utils/__init__.py",
+      "git_blob": "5b173105eb089ac9f2baea5eb259a02ef3abaa42",
+      "size": 402
+    },
+    {
+      "path": "wan/utils/fm_solvers.py",
+      "git_blob": "17bef8500030fbd2671ba5ec0017ea816405706b",
+      "size": 40142
+    },
+    {
+      "path": "wan/utils/fm_solvers_unipc.py",
+      "git_blob": "fb502f2eb2840c74d04bf0513d280283625b0040",
+      "size": 32558
+    },
+    {
+      "path": "wan/utils/prompt_extend.py",
+      "git_blob": "9d40d9c8b0bc4eeb675c6dbee562516e04f9c150",
+      "size": 19971
+    },
+    {
+      "path": "wan/utils/qwen_vl_utils.py",
+      "git_blob": "bf0e832861328e16b886da54a8ec6da8b2df4b0d",
+      "size": 13060
+    },
+    {
+      "path": "wan/utils/system_prompt.py",
+      "git_blob": "c4947055551eab61f0cdeda00ae4be8cd69f815e",
+      "size": 20134
+    },
+    {
+      "path": "wan/utils/utils.py",
+      "git_blob": "4bc4e366ee95f6607ad8016316f9d7ca083f004f",
+      "size": 7274
+    }
+  ],
+  "flash_attention": {
+    "version": "2.8.3",
+    "file": "flash_attn-2.8.3+cu12torch2.8cxx11abiTRUE-cp310-cp310-linux_x86_64.whl",
+    "sha256": "75c51f34bb93c5a4438d6b767547ca6c22a9bfc6b29b5646dda98e943cd75d99"
+  },
+  "torch": {
+    "file": "torch-2.8.0-cp310-cp310-manylinux_2_28_x86_64.whl",
+    "url": "https://files.pythonhosted.org/packages/70/1c/58da560016f81c339ae14ab16c98153d51c941544ae568da3cb5b1ceb572/torch-2.8.0-cp310-cp310-manylinux_2_28_x86_64.whl",
+    "size": 888025420,
+    "sha256": "89aa9ee820bb39d4d72b794345cccef106b574508dd17dbec457949678c76011"
+  }
+}

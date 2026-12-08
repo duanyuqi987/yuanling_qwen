@@ -1374,6 +1374,7 @@ footer .status-dot {
   }
   nav {
     flex-direction: row;
+    flex-wrap: wrap;
     margin-top: 18px;
     gap: 5px;
   }

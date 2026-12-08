@@ -1,0 +1,12 @@
+# 生成任务独立环境，适用于 166 的 Python 3.10 / CUDA 12.8。
+accelerate==1.11.0
+diffusers==0.36.0
+easydict==1.13
+einops==0.8.2
+ftfy==6.3.1
+imageio==2.37.0
+numpy==1.26.4
+pillow==11.3.0
+scipy==1.15.3
+sentencepiece==0.2.1
+transformers==4.57.1

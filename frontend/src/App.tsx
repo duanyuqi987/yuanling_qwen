@@ -30,14 +30,16 @@ import {
   Send,
   Settings2,
   ShieldCheck,
+  Sparkles,
   Square,
   Terminal,
   Trash2,
   X,
 } from "lucide-react";
 import { api, size, copyAddress } from "./api";
+import Generation from "./Generation";
 
-type Tab = "models" | "config" | "logs" | "chat";
+type Tab = "models" | "config" | "logs" | "chat" | "generation";
 type Confirm = { action: string; title: string; text: string } | null;
 const names: Record<string, string> = {
   not_installed: "未安装",
@@ -94,7 +96,7 @@ function Sparkline({ values }: { values: number[] }) {
 export default function App() {
   const [authenticated, setAuthenticated] = useState<boolean | null>(null);
   const [password, setPassword] = useState("");
-  const [tab, setTab] = useState<Tab>("models");
+  const [tab, setTab] = useState<Tab>(() => location.hash === "#generation" ? "generation" : "models");
   const [overview, setOverview] = useState<any>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -269,6 +271,7 @@ export default function App() {
   const nav = [
     { id: "models", name: "模型概览", icon: Layers3 },
     { id: "chat", name: "对话测试", icon: MessageSquare },
+    { id: "generation", name: "生成", icon: Sparkles },
     { id: "logs", name: "运行日志", icon: Terminal },
     { id: "config", name: "模型配置", icon: Settings2 },
   ] as const;
@@ -285,7 +288,12 @@ export default function App() {
             <button
               key={item.id}
               className={tab === item.id ? "selected" : ""}
-              onClick={() => setTab(item.id)}
+              onClick={() => {
+                setTab(item.id);
+                if (item.id === "generation" || location.hash === "#generation") {
+                  window.history.replaceState(null, "", item.id === "generation" ? "#generation" : location.pathname + location.search);
+                }
+              }}
             >
               <item.icon size={17} />
               {item.name}
@@ -336,18 +344,22 @@ export default function App() {
                   ? "本地模型管理"
                   : tab === "chat"
                     ? "对话测试"
-                    : tab === "logs"
-                      ? "运行日志"
-                      : "模型配置"}
+                    : tab === "generation"
+                      ? "图片与视频生成"
+                      : tab === "logs"
+                        ? "运行日志"
+                        : "模型配置"}
               </h1>
               <p>
                 {tab === "models"
                   ? "每一个模型，每一份资源，都有据可查。"
                   : tab === "chat"
                     ? "直接连接当前推理服务，查看真实输出。"
-                    : tab === "logs"
-                      ? "查看下载、校验与推理进程的原始记录。"
-                      : "控制模型的加载方式与推理参数。"}
+                    : tab === "generation"
+                      ? "在 166 本地生成、预览和下载作品。"
+                      : tab === "logs"
+                        ? "查看下载、校验与推理进程的原始记录。"
+                        : "控制模型的加载方式与推理参数。"}
               </p>
             </div>
             <div className="refresh-controls">
@@ -881,6 +893,7 @@ export default function App() {
               )}
               {tab === "logs" && <Logs />}
               {tab === "chat" && <Chat config={config} ready={running} />}
+              {tab === "generation" && <Generation />}
               <footer>
                 <span>
                   <span className="status-dot" />{" "}
@@ -1196,6 +1209,10 @@ function Logs() {
             ["model", "推理服务"],
             ["download", "下载与校验"],
             ["manager", "管理网关"],
+            ["generation", "生成任务"],
+            ["generation-download-image", "生图下载"],
+            ["generation-download-video", "视频下载"],
+            ["generation-install", "生成环境"],
           ].map(([id, label]) => (
             <button
               key={id}

@@ -1,18 +1,21 @@
 """管理台与 OpenAI 网关入口；静态页面和 API 共用同源认证。"""
 
+import asyncio
 import hashlib
 import hmac
 import json
 import os
 import secrets
 import time
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from urllib.parse import urlparse
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.concurrency import run_in_threadpool
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from . import download, gateway, manager, store, autostart
+from . import autostart, download, gateway, generation, manager, store
 from .resources import memory_budget, snapshot
 from .schemas import Confirmation, Login, ModelConfig, StartRequest
 from .settings import PROJECT, settings
@@ -26,7 +29,13 @@ async def lifespan(_app):
     if len(settings.admin_password) < 12 or len(settings.api_key) < 24:
         raise RuntimeError("请先运行 scripts/install.sh 生成管理密码和 API Key")
     store.initialize()
-    yield
+    scheduler = asyncio.create_task(generation.scheduler())
+    try:
+        yield
+    finally:
+        scheduler.cancel()
+        with suppress(asyncio.CancelledError):
+            await scheduler
 
 
 app = FastAPI(title="本地模型管理", version="0.1.0", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
@@ -77,6 +86,9 @@ def require_admin(request: Request):
     """管理 API 必须使用登录会话。"""
     if not session_valid(request):
         raise HTTPException(401, "请先登录管理台")
+
+
+app.include_router(generation.router, prefix="/api/generation", dependencies=[Depends(require_admin)])
 
 
 def require_inference(request: Request):
@@ -234,7 +246,7 @@ def action(action: str, body: Confirmation):
 @app.get("/api/logs", dependencies=[Depends(require_admin)])
 def logs(kind: str = "model"):
     """只允许读取固定日志末尾 64 KiB，防止任意路径访问和无界读取。"""
-    if kind not in {"model", "download", "manager"}:
+    if kind not in {"model", "download", "manager", "generation", "generation-download-image", "generation-download-video", "generation-install"}:
         raise HTTPException(422, "日志类型无效")
     path = settings.logs / f"{kind}.log"
     text = "暂无日志"
@@ -280,6 +292,15 @@ async def errors(request: Request, error: HTTPException):
     return JSONResponse({"detail": error.detail}, status_code=error.status_code)
 
 
+@app.exception_handler(RequestValidationError)
+async def request_errors(request: Request, error: RequestValidationError):
+    """生成请求校验失败时避免把提示词或参考图返回到错误响应。"""
+    if request.url.path.startswith("/api/generation"):
+        messages = [item["msg"].removeprefix("Value error, ") for item in error.errors()[:3]]
+        return JSONResponse({"detail": "；".join(messages)}, status_code=422)
+    return await request_validation_exception_handler(request, error)
+
+
 dist = PROJECT / "frontend/dist"
 if (dist / "assets").is_dir():
     app.mount("/assets", StaticFiles(directory=dist / "assets"), name="assets")
@@ -290,4 +311,4 @@ def index():
     """提供构建后的单页控制台；未构建时明确提示。"""
     if not (dist / "index.html").is_file():
         return JSONResponse({"detail": "请先在 frontend 执行 npm ci && npm run build"}, status_code=503)
-    return FileResponse(dist / "index.html")
+    return FileResponse(dist / "index.html", headers={"Cache-Control": "no-cache"})
