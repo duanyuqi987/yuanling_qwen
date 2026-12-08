@@ -1,6 +1,6 @@
 # 最终验收报告
 
-更新：2026-12-08 12:19:58（Asia/Shanghai）。真实模型已部署在166的ps用户下，未使用模拟模型或更换为其他代际。源码在Windows工程，运行和数据在 `/home/ps/yuanling_qwen`。
+更新：2026-12-08 12:21:36（Asia/Shanghai）。真实模型已部署在166的ps用户下，未使用模拟模型或更换为其他代际。源码在Windows工程，运行和数据在 `/home/ps/yuanling_qwen`。
 
 ## 运行配置
 

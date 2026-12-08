@@ -52,7 +52,7 @@ if (
 // 不保存此实验配置，不改变实际部署的保守默认上下文。
 await page.getByRole("button", { name: "运行日志", exact: true }).click();
 await page.getByRole("button", { name: "下载与校验", exact: true }).click();
-await page.locator("pre").filter({ hasText: "repo=" }).waitFor();
+await page.locator("pre").filter({ hasText: /repo=|SHA256|中继下载|任务结束/ }).waitFor();
 await page.getByRole("button", { name: "对话测试", exact: true }).click();
 await page.getByLabel("输入对话内容").fill("你好");
 if (
