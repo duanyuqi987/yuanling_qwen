@@ -13,7 +13,7 @@ from pathlib import Path
 import httpx
 import psutil
 from . import download, store
-from .resources import memory_budget, port_available
+from .resources import memory_budget, port_available, cache_bytes
 from .settings import PROJECT, settings
 
 
@@ -53,6 +53,11 @@ def record_process(path: Path, process: subprocess.Popen, extra=None):
     temp.write_text(json.dumps(value), encoding="utf-8")
     os.chmod(temp, 0o600)
     temp.replace(path)
+
+
+def active(kind):
+    """把已核对的worker或残留真实子进程都视作活动任务，防止并发覆盖。"""
+    return identity(settings.run / f"{kind}.json") or identity(settings.run / f"{kind}-job.child.json")
 
 
 def rotate_log(name):
@@ -102,10 +107,12 @@ def job_state(kind):
 def run_download(verify_only=False):
     """幂等启动下载或校验任务，不与运行中推理同时修改权重。"""
     with operation_lock():
-        if identity(settings.run / "model.json"):
+        if active("model"):
             raise ValueError("请先停止推理服务，再下载或校验权重")
         if identity(settings.run / "download.json"):
             return {"state": "running"}
+        if active("download"):
+            raise ValueError("下载子进程尚未退出，请先取消残留任务")
         result = settings.run / "download-job.result.json"
         result.unlink(missing_ok=True)
         command = [sys.executable, "-m", "backend.download"] + (["--verify"] if verify_only else [])
@@ -140,6 +147,8 @@ def start(context_trial=False):
     with operation_lock():
         if identity(settings.run / "model.json"):
             return {"state": "already_started"}
+        if active("model"):
+            raise ValueError("存在残留模型子进程，请先执行停止")
         config = store.get_config()
         if not config:
             raise ValueError("尚未登记模型")
@@ -175,8 +184,12 @@ def start(context_trial=False):
             command += ["--mmproj", str(settings.model_path("qwen4/mmproj-F16.gguf"))]
         if config.enable_mtp:
             command += ["--spec-type", "draft-mtp", "--spec-draft-n-max", "2"]
+        cache = settings.data / "inference-cache"
+        if cache.is_symlink() or not cache.resolve().is_relative_to(settings.data):
+            raise ValueError("推理缓存目录超出本项目数据目录")
+        cache.mkdir(exist_ok=True)
         (settings.run / "model-job.result.json").unlink(missing_ok=True)
-        pid = launch_worker("model", command, {"CUDA_VISIBLE_DEVICES": str(config.gpu_device), "LLAMA_API_KEY": settings.api_key},
+        pid = launch_worker("model", command, {"CUDA_VISIBLE_DEVICES": str(config.gpu_device), "LLAMA_API_KEY": settings.api_key, "CUDA_CACHE_PATH": str(cache), "CUDA_CACHE_MAXSIZE": "268435456"},
                             {"port": config.port, "context": config.context_length, "trial": context_trial})
         store.event("start", f"推理启动中，PID {pid}，上下文 {config.context_length}")
         return {"state": "starting", "pid": pid, "budget": budget}
@@ -223,10 +236,15 @@ def terminate_record(path: Path):
 def stop():
     """幂等停止本项目推理进程，不影响网关、下载或其他用户的进程。"""
     with operation_lock():
-        changed = terminate_record(settings.run / "model.json")
-        (settings.run / "model-job.result.json").unlink(missing_ok=True)
-        store.event("stop", "推理服务已停止" if changed else "推理服务已经停止")
-        return {"state": "stopped"}
+        marker = settings.run / "model.stopping"
+        marker.write_text(str(time.time()))
+        try:
+            changed = terminate_record(settings.run / "model.json")
+            (settings.run / "model-job.result.json").unlink(missing_ok=True)
+            store.event("stop", "推理服务已停止" if changed else "推理服务已经停止")
+            return {"state": "stopped"}
+        finally:
+            marker.unlink(missing_ok=True)
 
 
 def status():
@@ -261,5 +279,11 @@ def status():
     job = job_state("download")
     if job.get("state") == "failed" and not error:
         error = f"下载或校验任务失败，code={job.get('code')}；请查看下载日志，断点已保留"
+    marker = settings.run / "model.stopping"
+    try:
+        if time.time() - marker.stat().st_mtime < 30 and active("model"):
+            state = "stopping"
+    except OSError:
+        pass
     return {"state": state, "ready": ready, "error": error, "process_memory": rss, "uptime": uptime,
-            "verified": download.verified(), "download": job, "config": config.model_dump() if config else None}
+            "cache_bytes": cache_bytes(), "verified": download.verified(), "download": job, "config": config.model_dump() if config else None}

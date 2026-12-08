@@ -35,7 +35,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { api, size } from "./api";
+import { api, size, copyAddress } from "./api";
 
 type Tab = "models" | "config" | "logs" | "chat";
 type Confirm = { action: string; title: string; text: string } | null;
@@ -43,6 +43,7 @@ const names: Record<string, string> = {
   not_installed: "未安装",
   downloaded: "已下载",
   starting: "启动中",
+  stopping: "停止中",
   running: "运行中",
   failed: "启动失败",
 };
@@ -594,6 +595,7 @@ export default function App() {
                         />
                         <Metric
                           label="缓存命中率"
+                          hint={`专属磁盘缓存 ${size(model.cache_bytes)}`}
                           value={
                             overview.metrics.cache_hit == null
                               ? "—"
@@ -733,10 +735,7 @@ export default function App() {
                           onClick={async () => {
                             try {
                               const address = `${location.origin}/v1`;
-                              if (navigator.clipboard)
-                                await navigator.clipboard.writeText(address);
-                              else throw new Error();
-                              setNotice("API 地址已复制。");
+                              setNotice(await copyAddress(address) ? "API 地址已复制。" : `API 地址：${address}`);
                             } catch {
                               setNotice(`API 地址：${location.origin}/v1`);
                             }
@@ -872,6 +871,7 @@ export default function App() {
                 <Config
                   initial={config}
                   support={overview.parameter_support}
+                  autostartStatus={overview.autostart}
                   onSaved={async () => {
                     setNotice("配置已保存。");
                     await refresh();
@@ -935,11 +935,13 @@ export default function App() {
 function Config({
   initial,
   support,
+  autostartStatus,
   onSaved,
   onError,
 }: {
   initial: any;
   support: any;
+  autostartStatus: any;
   onSaved: () => void;
   onError: (value: string) => void;
 }) {
@@ -968,11 +970,16 @@ function Config({
     );
   /** 更新受控表单字段，数值类型在提交前保持为数字。 */
   function field(name: string, next: any) {
-    setValue((old: any) => ({ ...old, [name]: next }));
+    setValue((old: any) => {
+      const changedMode = name === "reasoning_effort" && (old.reasoning_effort === "none") !== (next === "none");
+      const sampling = changedMode ? (next === "none" ? { temperature: 0.7, top_p: 0.8, presence_penalty: 1.5 } : { temperature: 1, top_p: 0.95, presence_penalty: 0 }) : {};
+      return { ...old, ...sampling, [name]: next };
+    });
   }
   /** 保存完整白名单配置；后台校验运行状态与资源相关边界。 */
   async function save(event: FormEvent) {
     event.preventDefault();
+    if (value.auto_start && !initial?.auto_start && !window.confirm("启用用户级开机启动？开机先启动管理台，再检查资源并尝试加载已校验的模型。不会自动下载权重或停止其他任务。")) return;
     setSaving(true);
     try {
       await api("/api/config", "PUT", value);
@@ -1115,6 +1122,11 @@ function Config({
           />
           启用内置 MTP（实验配置，最多 2 个草稿 Token）
         </label>
+        <label className="check-label">
+          <input type="checkbox" checked={value.auto_start} disabled={!autostartStatus?.supported && !value.auto_start} onChange={(e) => field("auto_start", e.target.checked)}/>
+          开机自动启动（用户级 systemd，默认关闭）
+        </label>
+        <p className="muted" style={{ marginTop: 10 }}>{autostartStatus?.reason ?? "正在检查开机条件"} · 实际单元：{autostartStatus?.enabled ? "已启用" : "未启用"}</p>
       </section>
       <section className="panel restrictions">
         <h2>当前能力边界</h2>

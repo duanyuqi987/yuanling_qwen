@@ -72,7 +72,7 @@ def test_config_rejects_foreign_weights_and_unsupported_features(isolated):
     """清单外权重与未实现能力都不能冒充已登记的 Qwen4。"""
     authenticate(isolated)
     assert isolated.put("/api/config", json={"model_path": "other/model.gguf"}).status_code == 422
-    assert isolated.put("/api/config", json={"auto_start": True}).status_code == 422
+    assert isolated.put("/api/config", json={"backend": "vllm"}).status_code == 422
     assert isolated.put("/api/config", json={"model_path": "../secret.gguf"}).status_code == 422
     assert isolated.put("/api/config", json={"port": settings.port}).status_code == 422
     assert isolated.put("/api/config", json={"shell": "anything"}).status_code == 422
@@ -128,6 +128,8 @@ def test_media_ssrf_and_payload_controls(isolated):
     config = ModelConfig(enable_vision=True)
     base = {"model": config.model_id, "messages": [{"role": "user", "content": "你好"}]}
     assert gateway.validate_payload(base, config)["max_tokens"] == config.max_output
+    nonthinking = gateway.validate_payload({**base, "reasoning_effort": "none"}, config)
+    assert nonthinking["temperature"] == 0.7 and nonthinking["top_p"] == 0.8 and nonthinking["presence_penalty"] == 1.5
     for extra in [{"max_tokens": 9999999}, {"model": "other"}, {"system_command": "x"}, {"temperature": float("nan")}, {"top_k": "20"}, {"stream": "false"}]:
         with pytest.raises(main.HTTPException):
             gateway.validate_payload({**base, **extra}, config)
@@ -160,3 +162,17 @@ def test_relay_disk_guard(isolated, monkeypatch):
     monkeypatch.setattr(manager.shutil, "disk_usage", lambda _: SimpleNamespace(free=1024))
     with pytest.raises(ValueError, match="磁盘不足"):
         manager.begin_relay()
+
+
+def test_cache_cleanup_is_local_and_recursive(isolated, tmp_path):
+    """确认清理能覆盖嵌套缓存，且不涉及下载权重或数据目录其他文件。"""
+    cache = settings.data / "inference-cache" / "nested"
+    cache.mkdir(parents=True)
+    (cache / "fixture.cache").write_bytes(b"cache fixture")
+    outside = settings.data / "keep.txt"
+    outside.write_bytes(b"keep")
+    authenticate(isolated)
+    response = isolated.post("/api/model/clear-cache", json={"confirm": True})
+    assert response.status_code == 200
+    assert not (cache / "fixture.cache").exists()
+    assert outside.read_bytes() == b"keep"

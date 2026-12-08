@@ -1,0 +1,11 @@
+{
+  "at": 1796700706.258395,
+  "results": {
+    "idempotent_start": true,
+    "confirmed_stop": true,
+    "restart": true,
+    "abnormal_exit_detected": true,
+    "abnormal_exit_recovered": true,
+    "port_conflict": true
+  }
+}

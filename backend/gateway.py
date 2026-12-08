@@ -73,8 +73,13 @@ def validate_payload(payload, config):
         raise HTTPException(422, "reasoning_effort 仅接受 none/low/high/xhigh；是否有效仍需实测")
     result = {**payload, "max_tokens": tokens, "reasoning_effort": effort}
     result.pop("max_completion_tokens", None)
-    for name in ("temperature", "top_p", "top_k", "presence_penalty"):
-        result.setdefault(name, getattr(config, name))
+    defaults = {name: getattr(config, name) for name in ("temperature", "top_p", "top_k", "presence_penalty")}
+    if effort == "none" and config.reasoning_effort != "none":
+        defaults.update(temperature=0.7, top_p=0.8, top_k=20, presence_penalty=1.5)
+    elif effort != "none" and config.reasoning_effort == "none":
+        defaults.update(temperature=1.0, top_p=0.95, top_k=20, presence_penalty=0.0)
+    for name, value in defaults.items():
+        result.setdefault(name, value)
     if payload.get("stream"):
         result["stream_options"] = {"include_usage": True}
     return result

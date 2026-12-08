@@ -26,7 +26,7 @@ bash scripts/start-model.sh
 bash scripts/status.sh
 ```
 
-首次安装会生成 `.env`，权限为 600。已存在的 `.env` 不会被覆盖。安装依赖使用独立 `.venv`；Linux 完整版本锁定在 `backend/requirements.lock`，前端使用 `frontend/package-lock.json`。构建默认只使用四个 CPU 任务，可用 `BUILD_JOBS` 调整。不会更新驱动、安装系统服务或终止其他用户的进程。
+首次安装会生成 `.env`，权限为 600。已存在的 `.env` 不会被覆盖。安装依赖使用独立 `.venv`；Linux 完整版本锁定在 `backend/requirements.lock`，前端使用 `frontend/package-lock.json`。构建默认只使用四个 CPU 任务，可用 `BUILD_JOBS` 调整。不会更新驱动、安装系统级服务或终止其他用户的进程。
 
 ```bash
 # 下载任务和校验任务均异步运行，以日志和管理台状态为准。
@@ -126,7 +126,7 @@ response = client.chat.completions.create(
 print(response.choices[0].message.content)
 ```
 
-**本轮网关尚未实现视频输入**。以下请求明确返回 422，而不是伪装为成功；不自动把视频抽帧后声称原生视频支持：
+视频采用**明确标注的抽帧理解**：只接受内联MP4，最长30秒、10MiB、1920×1080，FFmpeg只解码经过探测的第一视频轨，最多抽取8帧，不含音轨。它不能保证捕捉帧间事件，不能称为原生连续视频理解。仍需在本部署完成模型语义验收后，才标为实测通过：
 
 ```json
 {"model":"unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M","messages":[{"role":"user","content":[{"type":"input_video","input_video":{"data":"BASE64_VIDEO"}},{"type":"text","text":"描述视频"}]}]}
@@ -141,6 +141,13 @@ print(response.choices[0].message.content)
 权重、KV 和运行缓冲的预算在 [内存与上下文说明](docs/context-and-memory.md)。资源不足会阻止启动。请求统计只来自真实后端 usage；吞吐来自后端 timings，缺失显示短横线。Wired 在此 Linux 上显示“不支持”；页面不生成演示性能数据。
 
 ## 验证与排障
+
+配置页提供默认关闭的“开机自动启动”：只管理 `ps` 自己的 `~/.config/systemd/user/yuanling-qwen.service`。仅在用户总线和 Linger 已可用时允许启用，不使用 sudo；166 当前满足条件。启用后不改动当前进程，未来开机先启动管理台，再检查已校验权重和资源后尝试加载，最多等待两分钟，不自动下载或抢占资源。已有不同的自定义同名单元会拒绝覆盖。单元模板在 `deploy/yuanling-qwen.service`，通过真实 systemd 语法校验；本轮未重启整机验证开机行为。
+
+```bash
+bash scripts/autostart-status.sh
+systemctl --user is-enabled yuanling-qwen.service
+```
 
 ```bash
 .venv/bin/python -m pytest backend/tests -q
@@ -164,6 +171,6 @@ tail -n 100 logs/download.log
 
 先运行 `bash scripts/stop-server.sh`，若有下载任务在管理 API 取消，或结束正在使用的本机中继；确认无本项目活动进程。所有安装和数据只位于 `/home/ps/yuanling_qwen`，不安装系统服务，不改动共享 CUDA。
 
-彻底卸载需要用户明确决定是否保留约 36 GB 权重及 SQLite 状态，再手动移走或删除这个**已核对的完整目录**。本项目不提供一键递归删除命令，以免误删现有数据。删除模型登记只删除 SQLite 登记，不删除权重。
+若曾启用开机选项，先在配置页关闭；也可执行 `systemctl --user disable yuanling-qwen.service`。再根据自己的保留决定手动移走或删除**已核对的完整项目目录**，以及本项目创建的用户单元文件，然后 `systemctl --user daemon-reload`。不删除其他用户单元、不修改Linger。删除模型登记会关闭该模型的开机选项，不删除权重。
 
 训练数据与微调目标尚未提供，本轮没有执行训练。

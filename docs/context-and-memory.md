@@ -10,6 +10,7 @@
 KV bytes = context_length × 10 × 2(K/V) × 2(KV heads) × 256 × 2(bytes)
 32768时约0.625GiB；不依赖QSA压缩节省作保证。
 循环状态预留0.5GiB；其他运行缓冲预留2GiB。
+启用MTP实验配置时，额外预留1GiB缓冲，不把它当成实测消耗。
 ```
 
 对于默认全部主体层卸载GPU（gpu_layers=99），固定清单最后一个约11.52GB分片为PLE，显式留在CPU并mmap/lazy加载：

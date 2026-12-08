@@ -1,0 +1,11 @@
+{
+  "at": 1796700636.699831,
+  "before": {
+    "supported": true,
+    "reason": "用户级systemd可用，Linger已启用；无需sudo，可配置开机启动",
+    "enabled": false
+  },
+  "reboot_tested": false,
+  "enabled_state": true,
+  "restored_disabled": true
+}

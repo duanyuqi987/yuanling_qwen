@@ -29,3 +29,18 @@ export function size(value: number | null | undefined) {
   if (value === 0) return "0 B";
   return `${(value / 2 ** 30).toFixed(1)} GiB`;
 }
+
+/** 在HTTPS或局域网HTTP下复制公开API地址；失败返回false，不把展示地址声称为已复制。 */
+export async function copyAddress(address: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard) { await navigator.clipboard.writeText(address); return true; }
+  } catch { /* HTTP或浏览器权限限制时使用用户手势内的兼容路径。 */ }
+  const focused = document.activeElement;
+  const input = document.createElement("textarea");
+  input.value = address; input.readOnly = true;
+  input.style.position = "fixed"; input.style.opacity = "0";
+  document.body.appendChild(input); input.select();
+  try { return document.execCommand("copy"); }
+  catch { return false; }
+  finally { input.remove(); if (focused instanceof HTMLElement) focused.focus(); }
+}

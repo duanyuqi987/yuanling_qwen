@@ -12,7 +12,7 @@ from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from . import download, gateway, manager, store
+from . import download, gateway, manager, store, autostart
 from .resources import memory_budget, snapshot
 from .schemas import Confirmation, Login, ModelConfig, StartRequest
 from .settings import PROJECT, settings
@@ -147,14 +147,15 @@ def overview():
             "budget": memory_budget(config, sum(i["size"] for i in files), resources) if config else None,
             "network": {"host": settings.host, "port": settings.port, "lan": settings.host not in {"127.0.0.1", "localhost", "::1"}},
             "capabilities": {"text": "text" in store.validations(), "image": bool(config and config.enable_vision and "image" in store.validations()), "video": bool(config and config.enable_vision and "video-frames" in store.validations()), "mtp": bool(config and config.enable_mtp and "mtp" in store.validations())},
-            "parameter_support": {"enable_mtp": "实验配置：内置draft-mtp，最多2个草稿Token；需启动和生成测试，不承诺加速", "auto_start": "未配置系统级开机任务；当前禁用", "video": "视频为FFmpeg抽取至多8帧，无音轨；不是原生连续视频输入，仍需实测", "kv_cache": "当前仅验证 f16 参数路径", "reasoning_effort": "none/low/high/xhigh 接受并传给后端；模型效果需实测"}}
+            "autostart": autostart.status(),
+            "parameter_support": {"enable_mtp": "实验配置：内置draft-mtp，最多2个草稿Token；需启动和生成测试，不承诺加速", "auto_start": "用户级systemd；仅在总线和Linger已可用时允许启用，默认关闭，不自动下载或抢占资源", "video": "视频为FFmpeg抽取至多8帧，无音轨；不是原生连续视频输入，仍需实测", "kv_cache": "当前仅验证 f16 参数路径", "reasoning_effort": "none/low/high/xhigh 接受并传给后端；模型效果需实测"}}
 
 
 @app.put("/api/config", dependencies=[Depends(require_admin)])
 def configure(config: ModelConfig):
     """停止状态才允许修改配置；再次检查路径、端口和输出预算。"""
     with manager.operation_lock():
-        if manager.identity(settings.run / "model.json") or manager.identity(settings.run / "download.json"):
+        if manager.active("model") or manager.active("download"):
             raise HTTPException(409, "请先停止推理并等待下载/校验结束")
         try:
             settings.model_path(config.model_path)
@@ -164,6 +165,12 @@ def configure(config: ModelConfig):
                 raise ValueError("后端端口不能与网关相同，最大输出必须小于上下文")
         except ValueError as error:
             raise HTTPException(422, str(error)) from error
+        previous = store.get_config()
+        if config.auto_start != bool(previous and previous.auto_start):
+            try:
+                autostart.set_enabled(config.auto_start)
+            except ValueError as error:
+                raise HTTPException(409, str(error)) from error
         store.save_config(config)
         store.event("config", "模型配置已保存")
     return config.model_dump()
@@ -198,9 +205,12 @@ def action(action: str, body: Confirmation):
             return {"state": "stopped", "message": "已保留断点文件，可继续下载"}
         if action in {"clear-cache", "delete"}:
             with manager.operation_lock():
-                if manager.identity(settings.run / "model.json") or manager.identity(settings.run / "download.json"):
+                if manager.active("model") or manager.active("download"):
                     raise ValueError("请先停止推理并等待下载任务结束")
                 if action == "delete":
+                    config = store.get_config()
+                    if config and config.auto_start:
+                        autostart.set_enabled(False)
                     with store.db() as c:
                         c.execute("DELETE FROM models WHERE id='qwen4'")
                     store.event("delete", "已删除登记，权重文件保留")
@@ -210,8 +220,8 @@ def action(action: str, body: Confirmation):
                     if cache.is_symlink() or not cache.resolve().is_relative_to(settings.data):
                         raise ValueError("缓存目录身份不符，拒绝清理")
                     if cache.exists():
-                        for file in cache.iterdir():
-                            if file.is_file() and not file.is_symlink():
+                        for file in cache.rglob("*"):
+                            if file.is_file() and not file.is_symlink() and file.resolve().is_relative_to(cache.resolve()):
                                 file.unlink()
                     store.event("cache", "已清理本项目推理缓存；内存 KV 随推理进程停止释放")
             return {"state": "ok"}

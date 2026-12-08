@@ -33,6 +33,8 @@ await page.screenshot({
 });
 const overview = await page.request.get(values.MANAGER_URL + "/api/overview");
 const data = await overview.json();
+await page.getByRole('button', { name: '复制 API 地址', exact: true }).click();
+await page.getByRole('status').filter({ hasText: 'API 地址' }).waitFor();
 if (JSON.stringify(data).includes(values.API_KEY))
   failures.push("API Key exposed in overview");
 await page.getByRole("button", { name: "停止", exact: true }).click();
@@ -82,7 +84,7 @@ const result = {
     "invalid login",
     "valid login",
     "real overview",
-    "secret redaction",
+    "secret redaction", "copy API address",
     "confirmation cancel",
     "config preset",
     "logs",

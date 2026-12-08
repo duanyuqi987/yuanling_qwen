@@ -29,11 +29,25 @@ def snapshot():
             "gpus": gpu_metrics()}
 
 
-def port_available(port: int):
+def cache_bytes():
+    """统计本项目专属磁盘推理缓存，不把共享缓存或下载权重计入。"""
+    cache = settings.data / "inference-cache"
+    if cache.is_symlink() or not cache.resolve().is_relative_to(settings.data):
+        return None
+    try:
+        return sum(p.stat().st_size for p in cache.rglob("*") if p.is_file() and not p.is_symlink() and p.resolve().is_relative_to(cache.resolve()))
+    except OSError:
+        return None
+
+
+def port_available(port: int, host="127.0.0.1"):
     """通过实际绑定检查本机端口；返回结果不替代后端自身绑定检查。"""
     try:
-        with socket.socket() as sock:
-            sock.bind(("127.0.0.1", port))
+        with socket.socket(socket.AF_INET6 if ":" in host else socket.AF_INET) as sock:
+            # Linux服务使用SO_REUSEADDR；否则已停止服务的TIME_WAIT会被误报为占用。
+            if platform.system() == "Linux":
+                sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            sock.bind((host, port))
         return True
     except OSError:
         return False

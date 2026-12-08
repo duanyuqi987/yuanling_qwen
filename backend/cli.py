@@ -37,7 +37,9 @@ def control_server(action):
     with manager.operation_lock():
         if manager.identity(settings.run / "manager.json"):
             return {"state": "already_started"}
-        if not port_available(settings.port):
+        if manager.active("manager"):
+            raise ValueError("网关子进程尚未退出，请先执行stop-server")
+        if not port_available(settings.port, settings.host):
             raise ValueError(f"管理端口 {settings.port} 已占用")
         if len(settings.admin_password) < 12 or len(settings.api_key) < 24:
             raise ValueError(".env 缺少有效管理密码或 API Key")

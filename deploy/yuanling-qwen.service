@@ -1,0 +1,17 @@
+# Managed by yuanling_qwen; credentials remain in .env
+[Unit]
+Description=Yuanling Qwen local model console
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/home/ps/yuanling_qwen
+EnvironmentFile=/home/ps/yuanling_qwen/.env
+ExecStart="/home/ps/yuanling_qwen/.venv/bin/python" -m backend.boot
+ExecStop="/home/ps/yuanling_qwen/.venv/bin/python" -m backend.cli server stop
+TimeoutStartSec=180
+TimeoutStopSec=45
+KillMode=control-group
+
+[Install]
+WantedBy=default.target

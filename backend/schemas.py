@@ -29,7 +29,7 @@ class ModelConfig(BaseModel):
     kv_cache: Literal["f16"] = "f16"
     enable_vision: bool = False
     enable_mtp: bool = False
-    auto_start: Literal[False] = False
+    auto_start: bool = False
     video_max_seconds: Literal[30] = 30
     video_frames: Literal[8] = 8
 

@@ -13,4 +13,3 @@ pip 22.0.2 from /usr/lib/python3/dist-packages/pip (python 3.10)
 1, NVIDIA GeForce RTX 4090, 49140 MiB, 30447 MiB, 8.9
 2, NVIDIA GeForce RTX 4090, 49140 MiB, 33897 MiB, 8.9
 3, NVIDIA GeForce RTX 4090, 49140 MiB, 12624 MiB, 8.9
-
