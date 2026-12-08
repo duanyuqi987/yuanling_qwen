@@ -41,15 +41,15 @@ bash scripts/stop-server.sh       # 同时停止本项目推理进程
 bash scripts/restart-server.sh
 ```
 
-管理台默认地址为 `http://127.0.0.1:8003`；此部署实例在 `.env` 中明确设置 `MANAGER_HOST=192.168.35.166`，因此可从局域网访问 **http://192.168.35.166:8003**。网关与管理台共用端口，后端默认为 `127.0.0.1:8004`。端口冲突会拒绝启动，不自动换端口。
+管理台默认地址为 `http://127.0.0.1:8003`；此部署实例在 `.env` 中明确设置 `MANAGER_HOST=192.168.35.166`，因此可从局域网访问 **http://192.168.35.166:8088**。网关与管理台共用端口，后端默认为 `127.0.0.1:8004`。端口冲突会拒绝启动，不自动换端口。
 
 初次登录从服务器 `.env` 读取 `ADMIN_PASSWORD`。Windows 私有访问文件 `.env.remote-access` 保存本次部署凭据，已加入 Git 忽略；不要分享它。网页不会返回 API Key。修改密钥或监听地址后重启网关。跨不可信网络使用 SSH 隧道或可信 HTTPS 反向代理。
 
 ```powershell
-ssh -N -L 18003:192.168.35.166:8003 ps@192.168.35.166
+ssh -N -L 18088:192.168.35.166:8088 ps@192.168.35.166
 ```
 
-随后访问 `http://127.0.0.1:18003`。若把服务器 `.env` 恢复为默认本机监听，则隧道目标相应改为 `127.0.0.1:8003`。
+随后访问 `http://127.0.0.1:18088`。若把服务器 `.env` 恢复为默认本机监听，则隧道目标相应改为 `127.0.0.1:8003`。
 
 ## 下载通道故障与本机中继
 
@@ -67,7 +67,7 @@ Remove-Item Env:QWEN_SSH_PASSWORD
 
 ## OpenAI 兼容 API
 
-实际地址为 `http://192.168.35.166:8003/v1`。`/health` 只表示网关存活；模型未就绪时 `/v1/models` 返回空数组，对话返回 503。
+实际地址为 `http://192.168.35.166:8088/v1`。`/health` 只表示网关存活；模型未就绪时 `/v1/models` 返回空数组，对话返回 503。
 
 ```bash
 # 在服务器执行：用 dotenv 读取 .env；避免把真实 Key 写入命令历史。
@@ -83,7 +83,7 @@ PY
 通用 curl 示例（先在当前终端设置自己的 `QWEN_API_KEY`）：
 
 ```bash
-curl http://192.168.35.166:8003/v1/chat/completions \
+curl http://192.168.35.166:8088/v1/chat/completions \
   -H "Authorization: Bearer $QWEN_API_KEY" \
   -H 'Content-Type: application/json' \
   -d '{"model":"unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M","messages":[{"role":"user","content":"你好，请介绍你自己。"}],"max_tokens":256,"reasoning_effort":"none"}'
@@ -97,7 +97,7 @@ Python SDK 示例（客户端另行安装 `openai`）：
 import os
 from openai import OpenAI
 
-client = OpenAI(base_url="http://192.168.35.166:8003/v1", api_key=os.environ["QWEN_API_KEY"])
+client = OpenAI(base_url="http://192.168.35.166:8088/v1", api_key=os.environ["QWEN_API_KEY"])
 response = client.chat.completions.create(
     model="unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M",
     messages=[{"role": "user", "content": "用中文解释混合专家模型。"}],
