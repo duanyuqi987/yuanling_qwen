@@ -26,7 +26,7 @@ login_attempts = {}
 @asynccontextmanager
 async def lifespan(_app):
     """初始化持久化状态；缺少凭据时拒绝启动管理服务。"""
-    if len(settings.admin_password) < 12 or len(settings.api_key) < 24:
+    if not settings.credentials_valid():
         raise RuntimeError("请先运行 scripts/install.sh 生成管理密码和 API Key")
     store.initialize()
     scheduler = asyncio.create_task(generation.scheduler())

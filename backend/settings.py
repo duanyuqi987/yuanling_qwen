@@ -20,6 +20,7 @@ class Settings:
         self.host = os.getenv("MANAGER_HOST", "127.0.0.1")
         self.port = int(os.getenv("MANAGER_PORT", "8003"))
         self.admin_password = os.getenv("ADMIN_PASSWORD", "")
+        self.admin_password_min_length = max(10, int(os.getenv("ADMIN_PASSWORD_MIN_LENGTH", "12")))
         self.api_key = os.getenv("API_KEY", "")
         self.llama = Path(os.getenv("LLAMA_SERVER", str(PROJECT / "runtime/llama.cpp/build/bin/llama-server"))).resolve()
         self.reserve = float(os.getenv("SYSTEM_RESERVE_GIB", "8")) * 2**30
@@ -27,6 +28,10 @@ class Settings:
         self.max_body = int(os.getenv("MAX_REQUEST_BYTES", "16777216"))
         for path in (self.data, self.models, self.logs, self.run):
             path.mkdir(parents=True, exist_ok=True)
+
+    def credentials_valid(self) -> bool:
+        """统一检查网关启动所需的管理密码和推理密钥长度。"""
+        return len(self.admin_password) >= self.admin_password_min_length and len(self.api_key) >= 24
 
     def model_path(self, value: str) -> Path:
         """把模型相对路径解析到模型根目录；拒绝绝对路径和符号链接逃逸。"""

@@ -41,7 +41,7 @@ def control_server(action):
             raise ValueError("网关子进程尚未退出，请先执行stop-server")
         if not port_available(settings.port, settings.host):
             raise ValueError(f"管理端口 {settings.port} 已占用")
-        if len(settings.admin_password) < 12 or len(settings.api_key) < 24:
+        if not settings.credentials_valid():
             raise ValueError(".env 缺少有效管理密码或 API Key")
         command = [sys.executable, "-m", "uvicorn", "backend.main:app", "--host", settings.host, "--port", str(settings.port), "--no-access-log"]
         pid = manager.launch_worker("manager", command)

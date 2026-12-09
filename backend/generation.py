@@ -26,7 +26,8 @@ GIB = 2**30
 INPUT_LIMIT = 8 * 2**20
 MAX_QUEUED = 8
 IMAGE_SIZES = ("512x512", "1024x1024", "1024x576", "576x1024")
-VIDEO_SIZES = ("640x384", "384x640", "1280x704", "704x1280")
+HD_VIDEO_SIZES = ("1280x704", "704x1280", "1280x720")
+VIDEO_SIZES = ("640x384", "384x640", *HD_VIDEO_SIZES)
 VIDEO_FRAMES = (17, 49, 121)
 RUNTIME = PROJECT / "runtime/generation-venv"
 LOGGER = logging.getLogger(__name__)
@@ -314,7 +315,7 @@ def _select_gpu(params):
     if manager.active("model") and not manager.status()["ready"]:
         return None, "Qwen4 正在加载，等待主机内存分配稳定"
     video = _kind(params["mode"]) == "video"
-    hd = video and params["size"] in ("1280x704", "704x1280")
+    hd = video and params["size"] in HD_VIDEO_SIZES
     ram = (16 if video else 15) * GIB + settings.reserve
     vram = (24 if hd else 20 if video else 17) * GIB + settings.gpu_reserve
     available = psutil.virtual_memory().available

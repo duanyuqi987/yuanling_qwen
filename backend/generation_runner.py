@@ -124,14 +124,21 @@ def _wan_engine(root, weights, torch):
     )
 
 
-def _encode_video(clip, root, fps):
-    """逐帧转换并交给 FFmpeg，写完后才发布带快启索引的 MP4。"""
+def _encode_video(clip, root, fps, output_size=None):
+    """逐帧编码，按需居中补边，返回实际发布的 MP4 尺寸。"""
     _, frames, height, width = clip.shape
+    output_width, output_height = output_size or (width, height)
     temp = root / ".render.mp4"
     command = [
         "ffmpeg", "-hide_banner", "-loglevel", "error", "-nostdin", "-y",
         "-f", "rawvideo", "-pix_fmt", "rgb24", "-video_size", f"{width}x{height}",
         "-framerate", str(fps), "-i", "pipe:0", "-an", "-threads", "2",
+    ]
+    if output_size is not None and output_size != (width, height):
+        if output_width < width or output_height < height:
+            raise JobError("模型输出大于目标尺寸，无法补边封装。")
+        command += ["-vf", f"pad={output_width}:{output_height}:(ow-iw)/2:(oh-ih)/2"]
+    command += [
         "-c:v", "libx264", "-preset", "fast", "-crf", "20", "-pix_fmt", "yuv420p",
         "-movflags", "+faststart", str(temp),
     ]
@@ -143,16 +150,19 @@ def _encode_video(clip, root, fps):
         if encoder.wait(timeout=60):
             raise JobError("FFmpeg 编码失败，请查看生成日志。")
     temp.replace(root / "result.mp4")
-    return {"width": width, "height": height, "frames": frames, "fps": fps, "format": "mp4"}
+    return {"width": output_width, "height": output_height, "frames": frames, "fps": fps, "format": "mp4"}
 
 
 def _video(root, weights, params, width, height, torch):
     """生成文本或图片条件的视频，使用同一 TI2V 权重和 24 FPS 输出。"""
-    reference = _reference(params["reference"], (width, height))
+    # Wan 使用 32 像素对齐的原生画面，标准 720p 由编码器补齐高度。
+    output_size = (width, height) if (width, height) == (1280, 720) else None
+    model_height = 704 if output_size else height
+    reference = _reference(params["reference"], (width, model_height))
     pipe = _wan_engine(root, weights, torch)
-    steps = 30 if width * height < 1280 * 704 else 50
+    steps = 30 if width * model_height < 1280 * 704 else 50
     clip = pipe.generate(
-        params["prompt"], img=reference, size=(width, height), max_area=width * height,
+        params["prompt"], img=reference, size=(width, model_height), max_area=width * model_height,
         frame_num=params["frames"], shift=pipe.config.sample_shift,
         sample_solver="unipc", sampling_steps=steps, guide_scale=pipe.config.sample_guide_scale,
         seed=params["seed"], offload_model=True,
@@ -160,7 +170,7 @@ def _video(root, weights, params, width, height, torch):
     if clip is None or clip.shape[1] != params["frames"]:
         raise JobError("视频生成未返回完整帧序列。")
     _progress(root, "encoding")
-    return _encode_video(clip, root, pipe.config.sample_fps)
+    return _encode_video(clip, root, pipe.config.sample_fps, output_size)
 
 
 def main():
