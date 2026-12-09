@@ -1,0 +1,17 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>元灵 Qwen4 · 2026-12-09 迭代记录</title><style>body{max-width:1000px;margin:40px auto;padding:0 24px;background:#11161b;color:#d6dfe7;font:15px/1.9 'Microsoft YaHei',sans-serif}h1,h2{color:#c5ef91}section{border-top:1px solid #354232;padding:22px 0}code{color:#bdd2aa}a{color:#bdd2aa}</style></head><body><h1>元灵 Qwen4 · 迭代记录</h1><p>2026-12-09 · Windows 保存源码，166 的 ps 用户部署。</p>
+<section id="train-720p"><h2>2026-12-09 09:50:48 · 720p 列车视频和管理台登录更新</h2>
+<p>为生成约 5 秒的标准 720p 视频，在 <code>backend/generation.py</code> 和 <code>frontend/src/Generation.tsx</code> 加入 1280 × 720 预设。<code>backend/generation_runner.py</code> 用 Wan 的 1280 × 704 原生画面生成，编码时上下各补 8 像素。</p>
+<p>按本次指定值更新 166 实例的管理台登录密码，并在该实例设定 10 位长度下限。<code>backend/settings.py</code>、<code>backend/cli.py</code>、<code>backend/main.py</code> 共用凭据检查。<code>.env.example</code> 和 <code>README.md</code> 记录默认 12 位及实例配置方式。重启管理网关后，新密码登录成功，旧密码登录返回 401。Qwen4 进程 <code>11459</code> 在视频验收时仍在运行。</p>
+<p>使用原图任务 <code>35426215608245cdb1558a385337908a</code> 生成视频任务 <code>85627de325934e41909dbba1badcdeda</code>。GPU 0 完成生成和发布，任务运行 552.98 秒。成品 1280 × 720、24 帧/秒、121 帧、5.042 秒，采用 H.264 MP4。全部 121 帧解码通过且摘要互异，媒体范围请求返回 206。文件 2,067,862 字节，SHA-256 为 <code>f81b68085ace32e83e1b0390cb30491db724443dcb061e95c0343024755b76de</code>。</p>
+<p>前端构建成功，166 上 32 项回归测试通过。管理台点播从 0 播到片尾约 5.04 秒，无媒体错误。验收范围为本次使用同一参考图的横屏 720p 图生视频。</p>
+</section>
+<section id="novel-video-workflow"><h2>2026-12-09 10:05:41 · 小说改编短片流程与选段</h2>
+<p>抽查小说项目的正文和角色设定，选《楼下有风》第 8 章的小吃摊段落做第一支试片。两位主要角色、一处场景和一个推豆浆杯的动作，可以检验角色辨认、视线和道具衔接。</p>
+<p>新增 <a href="novel-to-short-drama-workflow.html">小说改编短片流程</a>，包含 35 秒的 8 镜分镜、角色与声音定稿办法、166 现有工作台操作、验收条件和后续分集方案。已核对原文和当前生成预设，实际短片效果待试拍验证。</p>
+</section>
+<section id="novel-video-production"><h2>2026-12-09 10:32:37 · 《楼下有风》试拍与工作站迁移手册</h2>
+<p>选定双人定妆母图，从同一张图裁切许亦安与林青禾近景。为 8 个镜头写好动作提示词和时间轴。在 166 完成前五镜试拍，推杯第一版位移很小，重做版画面可见向左推动。全部小样完成逐帧解码与 Web 播放，五镜联排为 384 × 640、24 帧/秒、292 帧、12.167 秒。</p>
+<p>新增 <a href="novel-to-video-production.md">小说到视频制作流程</a> 与 <a href="workstation-deployment.md">工作站部署与迁移手册</a>，从 <code>README.md</code> 提供入口。复核本机与 166 后端和前端构建摘要。演练基础 Python 27 包的离线迁移与运行库导入，SQLite 快照完整性通过。Linux 32 项项目回归通过。35 秒高清成片和第二台工作站的整机迁移需单独验收。</p>
+</section>
+<!-- append-iterations -->
+</body></html>
